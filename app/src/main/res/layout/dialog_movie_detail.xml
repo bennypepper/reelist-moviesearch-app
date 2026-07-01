@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/color_surface_raised"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Handle for Bottom Sheet style -->
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="@color/color_border" />
+
+        <!-- Hero Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <!-- Poster -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="96dp"
+                android:layout_height="140dp"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="2dp"
+                app:strokeWidth="0dp"
+                android:layout_marginEnd="14dp">
+
+                <ImageView
+                    android:id="@+id/ivDialogPoster"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_launcher_foreground"/>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Metadata Column -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingTop="2dp">
+
+                <TextView
+                    android:id="@+id/tvDialogTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Movie Title"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/color_text"
+                    android:lineSpacingMultiplier="1.1"
+                    android:layout_marginBottom="6dp"/>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <TextView
+                        android:id="@+id/tvDialogRuntime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="120 min"
+                        android:textSize="12sp"
+                        android:textColor="@color/color_text_soft"/>
+                </LinearLayout>
+
+                <!-- Rating Pill Badge -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_rounded_button"
+                    android:backgroundTint="@color/color_blue_soft"
+                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="9dp">
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_favorite_nav"
+                        app:tint="@color/color_blue"
+                        android:layout_marginEnd="4dp"/>
+
+                    <TextView
+                        android:id="@+id/tvDialogRating"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="8.2 / 10"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_blue"/>
+                </LinearLayout>
+
+                <!-- Cache status indicator -->
+                <TextView
+                    android:id="@+id/tvDialogStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Loaded from Cache"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/color_blue"
+                    android:visibility="gone"
+                    tools:visibility="visible"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Genre List (Styled text) -->
+        <TextView
+            android:id="@+id/tvDialogGenre"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Drama, Thriller"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="@color/color_text_soft"
+            android:layout_marginBottom="18dp"/>
+
+        <!-- Synopsis -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Synopsis"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/color_text_soft"
+            android:letterSpacing="0.08"
+            android:textAllCaps="true"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvDialogPlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="A detailed summary of the plot."
+            android:textSize="13.5sp"
+            android:lineSpacingMultiplier="1.3"
+            android:textColor="@color/color_text"
+            android:layout_marginBottom="18dp"/>
+
+        <!-- Cast -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cast"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/color_text_soft"
+            android:letterSpacing="0.08"
+            android:textAllCaps="true"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvDialogActors"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actor Name 1, Actor Name 2"
+            android:textSize="13.5sp"
+            android:textColor="@color/color_text"
+            android:layout_marginBottom="14dp"/>
+
+        <!-- Director -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Director"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@color/color_text_soft"
+            android:letterSpacing="0.08"
+            android:textAllCaps="true"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tvDialogDirector"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Director Name"
+            android:textSize="13.5sp"
+            android:textColor="@color/color_text"
+            android:layout_marginBottom="22dp"/>
+
+        <!-- Actions Button Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <!-- Favorite Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddToFavorite"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1.3"
+                android:text="Add to Favorites"
+                android:textSize="13.5sp"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/color_red"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_heart_outline"
+                app:iconTint="@color/white"
+                android:layout_marginEnd="10dp"
+                app:iconGravity="textStart"/>
+
+            <!-- Share Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShare"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Share"
+                android:textSize="13.5sp"
+                android:textAllCaps="false"
+                android:textColor="@color/color_text"
+                app:strokeColor="@color/color_border"
+                app:strokeWidth="1dp"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_share"
+                app:iconTint="@color/color_text"
+                app:iconGravity="textStart"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

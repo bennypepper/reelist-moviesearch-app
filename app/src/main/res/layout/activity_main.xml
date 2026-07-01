@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_bg">
+
+    <!-- AppBar (Toolbar) -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/color_bg"
+        app:elevation="0dp">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:contentInsetStart="0dp"
+            app:contentInsetStartWithNavigation="0dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingHorizontal="18dp"
+                android:gravity="center_vertical">
+
+                <!-- Brand Layout (Left) -->
+                <LinearLayout
+                    android:id="@+id/layoutBrand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true">
+
+                    <!-- Brand Mark (Film Reel) -->
+                    <FrameLayout
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_rounded_button"
+                        android:backgroundTint="@color/color_blue"
+                        android:layout_marginEnd="9dp"
+                        android:padding="6dp">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:src="@drawable/ic_reel"
+                            app:tint="@color/white"
+                            android:contentDescription="Brand Mark"/>
+                    </FrameLayout>
+
+                    <!-- Brand Name -->
+                    <TextView
+                        android:id="@+id/tvToolbarTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reelist"
+                        android:textSize="17sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/color_text"/>
+                </LinearLayout>
+
+                <!-- Hidden native back button to maintain compatibility -->
+                <ImageView
+                    android:id="@+id/btnBackNative"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:visibility="gone"
+                    android:contentDescription="Back"/>
+
+                <!-- Theme Toggle Button (Right) -->
+                <FrameLayout
+                    android:id="@+id/btnThemeToggle"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:background="@drawable/bg_rounded_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:padding="9dp">
+
+                    <ImageView
+                        android:id="@+id/ivThemeIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_moon"
+                        app:tint="@color/color_text"
+                        android:contentDescription="Toggle Theme"/>
+                </FrameLayout>
+
+            </RelativeLayout>
+        </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- Bottom Navigation -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@color/color_bg"
+        app:menu="@menu/bottom_nav_menu"
+        app:itemIconTint="@color/nav_item_color"
+        app:itemTextColor="@color/nav_item_color"
+        app:elevation="8dp"/>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/appBarLayout"
+        android:layout_above="@id/bottomNavigation">
+
+        <!-- SEARCH SCREEN -->
+        <LinearLayout
+            android:id="@+id/layoutSearch"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingBottom="18dp"
+            android:visibility="visible">
+
+            <!-- Search Row (Mockup Style) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical">
+
+                <!-- Search Field -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal"
+                    android:background="@drawable/bg_rounded_search"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:src="@drawable/ic_search_nav"
+                        app:tint="@color/color_text_soft"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Search Icon"/>
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actvMovieTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@null"
+                        android:hint="Search movies, shows..."
+                        android:textColorHint="@color/color_text_soft"
+                        android:textColor="@color/color_text"
+                        android:textSize="14.5sp"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:padding="0dp"/>
+                </LinearLayout>
+
+                <!-- Filter Button Frame -->
+                <FrameLayout
+                    android:id="@+id/btnFilter"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_rounded_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:padding="13dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_filter"
+                        app:tint="@color/color_text"
+                        android:contentDescription="Filter"/>
+
+                    <!-- Active Filter Dot Badge -->
+                    <View
+                        android:id="@+id/viewFilterBadge"
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="2dp"
+                        android:background="@drawable/bg_filter_badge"
+                        android:visibility="gone"/>
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- Section Label -->
+            <TextView
+                android:id="@+id/tvFilterStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Trending now"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/color_text_soft"
+                android:letterSpacing="0.08"
+                android:textAllCaps="true"
+                android:layout_marginBottom="10dp"
+                android:layout_marginStart="2dp"/>
+
+            <!-- Compatibility view, hidden by default -->
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone"/>
+
+            <!-- Movie Grid -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvMovies"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                tools:listitem="@layout/item_movie"/>
+        </LinearLayout>
+
+        <!-- FAVORITES SCREEN -->
+        <LinearLayout
+            android:id="@+id/layoutFavorites"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingBottom="18dp"
+            android:visibility="gone">
+
+            <!-- Section Label -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="My favorites"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/color_text_soft"
+                android:letterSpacing="0.08"
+                android:textAllCaps="true"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="10dp"
+                android:layout_marginStart="2dp"/>
+
+            <!-- Empty State Layout -->
+            <LinearLayout
+                android:id="@+id/tvNoFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="20dp"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <FrameLayout
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_rounded_button"
+                    android:layout_marginBottom="16dp"
+                    android:padding="18dp">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/ic_favorite_nav"
+                        app:tint="@color/color_text_soft"/>
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No favorites yet"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/color_text"
+                    android:layout_marginBottom="6dp"/>
+
+                <TextView
+                    android:layout_width="230dp"
+                    android:layout_height="wrap_content"
+                    android:text="Tap the heart on any title in Search to save it here for quick access."
+                    android:textSize="13sp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:textAlignment="center"
+                    android:textColor="@color/color_text_soft"/>
+            </LinearLayout>
+
+            <!-- Favorites List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                tools:listitem="@layout/item_movie_row"/>
+        </LinearLayout>
+
+    </FrameLayout>
+</RelativeLayout>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand colors from mockup (Light Mode) -->
+    <color name="color_bg">#FFFFFF</color>
+    <color name="color_surface">#F4F6FA</color>
+    <color name="color_surface_raised">#FFFFFF</color>
+    <color name="color_text">#14171F</color>
+    <color name="color_text_soft">#6E7580</color>
+    <color name="color_border">#EAEDF2</color>
+    <color name="color_blue">#2F6FED</color>
+    <color name="color_blue_soft">#E8EFFE</color>
+    <color name="color_blue_press">#1F57C9</color>
+    <color name="color_red">#E23744</color>
+    <color name="color_red_soft">#FDEAEC</color>
+
+    <!-- Legacy / Compatibility Colors mapped to mockup styles -->
+    <color name="primary">@color/color_blue</color>
+    <color name="primary_dark">@color/color_blue_press</color>
+    <color name="accent">@color/color_red</color>
+    <color name="btn_favorite_bg">@color/color_red</color>
+    <color name="btn_favorite_text">#FFFFFF</color>
+    <color name="btn_share_bg">@color/color_blue</color>
+    <color name="btn_share_text">#FFFFFF</color>
+
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>
