@@ -1,6 +1,8 @@
-# Movie Search App
+# Reelist — Movie Search App
 
-A native Android application written in Java that allows users to search for movies and TV series, view details, apply custom filters, and save favorites offline. This app retrieves real-time movie details by integration with the RESTful OMDb API.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**Reelist** is a premium native Android application written in Java that allows users to search for movies and TV series, view details, apply custom filters, and save favorites offline. This app retrieves real-time movie details by integration with the RESTful OMDb API.
 
 Developed as a final project for the **Mobile Programming** course at **Ma Chung University**.
 
@@ -38,7 +40,7 @@ Developed as a final project for the **Mobile Programming** course at **Ma Chung
 ### Steps to Run
 1. Clone this repository:
    ```bash
-   git clone https://github.com/[your-username]/[repo-name].git
+   git clone https://github.com/bennypepper/reelist-moviesearch-app.git
    ```
 2. Open Android Studio and select **Open** (choose the root directory of this repository).
 3. Let Gradle build and download dependencies.
@@ -52,3 +54,8 @@ Developed as a final project for the **Mobile Programming** course at **Ma Chung
 - [build.gradle.kts](file:///c:/Users/Benny%20Pepper/OneDrive%20-%20Ma%20Chung%20University/College%20Docs/Classes/Semester%205/Pemrograman%20Mobile/Movie%20Search%20Final%20Project/build.gradle.kts): Project-level build script.
 - [settings.gradle.kts](file:///c:/Users/Benny%20Pepper/OneDrive%20-%20Ma%20Chung%20University/College%20Docs/Classes/Semester%205/Pemrograman%20Mobile/Movie%20Search%20Final%20Project/settings.gradle.kts): Gradle settings file.
 - [gradle.properties](file:///c:/Users/Benny%20Pepper/OneDrive%20-%20Ma%20Chung%20University/College%20Docs/Classes/Semester%205/Pemrograman%20Mobile/Movie%20Search%20Final%20Project/gradle.properties): Gradle properties file.
+
+---
+
+## License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
