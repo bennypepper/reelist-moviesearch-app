@@ -14,18 +14,24 @@
     <color name="color_red_soft">#38FB7185</color>
 
     <!-- Real-Time Liquid Glass (GlassBlurView) Tokens (Dark Mode) -->
-    <color name="glass_blur_tint_top">#401A2438</color>
-    <color name="glass_blur_tint_bottom">#260D1322</color>
-    <color name="glass_blur_fallback_top">#AD162033</color>
-    <color name="glass_blur_fallback_bottom">#8C0B101D</color>
-    <color name="glass_rim_specular_top">#66FFFFFF</color>
+    <color name="glass_blur_tint_top">#99131C2E</color>
+    <color name="glass_blur_tint_bottom">#780B111E</color>
+    <color name="glass_blur_fallback_top">#C4131C2E</color>
+    <color name="glass_blur_fallback_bottom">#A80B111E</color>
+    <color name="glass_rim_specular_top">#4DFFFFFF</color>
     <color name="glass_rim_specular_mid">#1AFFFFFF</color>
-    <color name="glass_rim_specular_bottom">#33FFFFFF</color>
+    <color name="glass_rim_specular_bottom">#2EFFFFFF</color>
+
+    <!-- iOS 26 Scroll Edge Effect Progressive Fades (Dark Mode) -->
+    <color name="edge_fade_top_start">#E6060912</color>
+    <color name="edge_fade_top_mid">#99060912</color>
+    <color name="edge_fade_bottom_end">#CC060912</color>
+    <color name="edge_fade_transparent">#00060912</color>
 
     <!-- Floating Liquid Glass Dock Active Bubble & Nav Text (Dark Mode) -->
-    <color name="glass_tab_pill_top">#2EFFFFFF</color>
-    <color name="glass_tab_pill_bottom">#14FFFFFF</color>
-    <color name="glass_tab_pill_rim">#40FFFFFF</color>
+    <color name="glass_tab_pill_top">#36FFFFFF</color>
+    <color name="glass_tab_pill_bottom">#1FFFFFFF</color>
+    <color name="glass_tab_pill_rim">#4DFFFFFF</color>
     <color name="glass_nav_active">#7AB3FF</color>
     <color name="glass_nav_inactive">#CBD5E1</color>
 
@@ -43,8 +49,8 @@
     <color name="glass_control_bottom">#14FFFFFF</color>
     <color name="glass_control_fill">#22FFFFFF</color>
     <color name="glass_control_rim">#38FFFFFF</color>
-    <color name="glass_chip_top">#4D182234</color>
-    <color name="glass_chip_bottom">#380E1424</color>
+    <color name="glass_chip_top">#73182236</color>
+    <color name="glass_chip_bottom">#590E1424</color>
     <color name="glass_chip_rim">#4DFFFFFF</color>
     <color name="glass_pill_scrim_top">#BD0B101B</color>
     <color name="glass_pill_scrim_bottom">#99060912</color>

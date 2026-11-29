@@ -221,12 +221,12 @@ class MovieAdapter(
         private const val PAYLOAD_FAVORITE = "payload_favorite"
 
         private val POSTER_GRADIENTS = arrayOf(
-            intArrayOf(0xFF1E1B4B.toInt(), 0xFF2563EB.toInt(), 0xFF06B6D4.toInt()),
-            intArrayOf(0xFF4C1D95.toInt(), 0xFFC026D3.toInt(), 0xFFFB7185.toInt()),
-            intArrayOf(0xFF064E3B.toInt(), 0xFF0D9488.toInt(), 0xFF38BDF8.toInt()),
-            intArrayOf(0xFF7F1D1D.toInt(), 0xFFEA580C.toInt(), 0xFFF59E0B.toInt()),
-            intArrayOf(0xFF312E81.toInt(), 0xFF6366F1.toInt(), 0xFFEC4899.toInt()),
-            intArrayOf(0xFF0F172A.toInt(), 0xFF0284C7.toInt(), 0xFF2DD4BF.toInt())
+            intArrayOf(0xFF0F2D38.toInt(), 0xFF1E5B6B.toInt()), // Midnight Teal
+            intArrayOf(0xFF142444.toInt(), 0xFF294A82.toInt()), // Slate Sapphire
+            intArrayOf(0xFF2D1E42.toInt(), 0xFF593A7D.toInt()), // Dusky Plum
+            intArrayOf(0xFF3B231B.toInt(), 0xFF734433.toInt()), // Warm Espresso Bronze
+            intArrayOf(0xFF122E27.toInt(), 0xFF265D4F.toInt()), // Deep Pine
+            intArrayOf(0xFF1E2740.toInt(), 0xFF3B4D7A.toInt())  // Steel Indigo
         )
 
         fun placeholderColorFor(title: String): Int {

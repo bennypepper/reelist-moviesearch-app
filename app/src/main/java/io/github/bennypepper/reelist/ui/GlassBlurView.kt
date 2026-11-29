@@ -48,7 +48,7 @@ class GlassBlurView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
 
     private var cornerRadiusPx: Float = 24f * density
-    private var blurRadiusPx: Float = 24f * density
+    private var blurRadiusPx: Float = 28f * density
     private var strokeWidthPx: Float = 1.2f * density
 
     private var tintTopColor: Int = ContextCompat.getColor(context, R.color.glass_blur_tint_top)
@@ -554,7 +554,7 @@ class GlassBlurView @JvmOverloads constructor(
         private const val MAX_PAD_SCALED_PX = 24
         private const val LEGACY_DOWNSCALE_FACTOR = 8f
         private const val LEGACY_MAX_RADIUS = 16
-        private const val LEGACY_MAX_PAD_PX = 8
+        private const val LEGACY_MAX_PAD_PX = 12
         private const val SHADOW_OUTLINE_ALPHA = 0.55f
     }
 }

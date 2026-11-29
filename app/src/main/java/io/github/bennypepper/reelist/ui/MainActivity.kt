@@ -16,9 +16,6 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
-import android.text.TextUtils
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
@@ -28,10 +25,7 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.PopupMenu
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -50,6 +44,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -73,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var preferences: ReelistPreferences
     private val viewModel: MainViewModel by viewModels()
 
+    private lateinit var searchHeaderAdapter: SearchHeaderAdapter
     private lateinit var searchAdapter: MovieAdapter
     private lateinit var favoritesAdapter: MovieAdapter
     private lateinit var suggestionsAdapter: ArrayAdapter<String>
@@ -96,7 +92,6 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
         setupRecyclerViews()
         setupSearchControls()
-        setupDiscoveryChips()
         setupToolbarActions()
         setupLibraryControls()
         setupFloatingNavigation()
@@ -113,14 +108,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         glassChromeViews = listOf(
-            binding.glassBrandPill,
             binding.btnApiKey,
             binding.btnThemeToggle,
             binding.glassSearchCapsule,
             binding.btnFilter,
-            binding.bannerDemoMode,
-            binding.glassSectionStatus,
-            binding.glassResetFilters,
             binding.glassLibrarySegment,
             binding.btnLibrarySort,
             binding.glassFavoritesHeader,
@@ -140,6 +131,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyWindowInsets() {
         val initialTopChromePadding = binding.topChromeContainer.paddingTop
+        val initialTopEdgeFadeHeight = binding.viewEdgeFadeTop.layoutParams.height
+        val initialBottomEdgeFadeHeight = binding.viewEdgeFadeBottom.layoutParams.height
         val initialDockBottomMargin =
             (binding.bottomNavContainer.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
         val initialMoviesBottomPadding = binding.rvMovies.paddingBottom
@@ -154,6 +147,12 @@ class MainActivity : AppCompatActivity() {
 
             view.updatePadding(left = safeInsets.left, right = safeInsets.right)
             binding.topChromeContainer.updatePadding(top = initialTopChromePadding + systemBars.top)
+            binding.viewEdgeFadeTop.updateLayoutParams {
+                height = initialTopEdgeFadeHeight + systemBars.top
+            }
+            binding.viewEdgeFadeBottom.updateLayoutParams {
+                height = initialBottomEdgeFadeHeight + systemBars.bottom
+            }
 
             binding.bottomNavContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = initialDockBottomMargin + systemBars.bottom
@@ -173,20 +172,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         val extraTopClearance = dpToPx(6)
+        val searchStateHeaderAllowance = dpToPx(88)
         binding.topChromeContainer.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
             val topPadding = v.height + extraTopClearance
-            if (binding.rvMovies.paddingTop != topPadding) {
+            if (binding.searchChromeGroup.isVisible && binding.rvMovies.paddingTop != topPadding) {
                 val oldTop = binding.rvMovies.paddingTop
                 val wasAtTop = !binding.rvMovies.canScrollVertically(-1) ||
                     binding.rvMovies.computeVerticalScrollOffset() <= oldTop
                 binding.rvMovies.updatePadding(top = topPadding)
-                binding.layoutSearchState.updatePadding(top = topPadding)
+                binding.layoutSearchState.updatePadding(top = topPadding + searchStateHeaderAllowance)
                 if (wasAtTop) {
                     (binding.rvMovies.layoutManager as? GridLayoutManager)
                         ?.scrollToPositionWithOffset(0, 0)
                 }
             }
-            if (binding.rvFavorites.paddingTop != topPadding) {
+            if (binding.favoritesChromeGroup.isVisible && binding.rvFavorites.paddingTop != topPadding) {
                 val oldTop = binding.rvFavorites.paddingTop
                 val wasAtTop = !binding.rvFavorites.canScrollVertically(-1) ||
                     binding.rvFavorites.computeVerticalScrollOffset() <= oldTop
@@ -202,7 +202,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerViews() {
-        val gridLayoutManager = GridLayoutManager(this, 2)
+        searchHeaderAdapter = SearchHeaderAdapter(
+            onChipSearchClick = ::executeChipOrSuggestionSearch,
+            onChipFilterClick = { type, year ->
+                hideKeyboard()
+                viewModel.applyFilters(type = type, year = year)
+            },
+            onRemoveRecentClick = { query ->
+                viewModel.deleteHistoryQuery(query)
+            },
+            onResetFiltersClick = {
+                viewModel.resetFilters()
+            },
+            onDemoPillClick = ::openApiKeyDialog
+        )
         searchAdapter = MovieAdapter(
             isListView = false,
             onMovieClick = ::openMovieDetail,
@@ -211,8 +224,16 @@ class MainActivity : AppCompatActivity() {
                 viewModel.toggleFavorite(movie)
             }
         )
+
+        val gridLayoutManager = GridLayoutManager(this, 2).apply {
+            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                override fun getSpanSize(position: Int): Int {
+                    return if (position < searchHeaderAdapter.itemCount) 2 else 1
+                }
+            }
+        }
         binding.rvMovies.layoutManager = gridLayoutManager
-        binding.rvMovies.adapter = searchAdapter
+        binding.rvMovies.adapter = ConcatAdapter(searchHeaderAdapter, searchAdapter)
 
         binding.rvMovies.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -220,9 +241,11 @@ class MainActivity : AppCompatActivity() {
                 if (dy <= 0) return
                 val state = viewModel.uiState.value
                 if (!state.canLoadMore) return
-                val totalItemCount = gridLayoutManager.itemCount
-                val lastVisible = gridLayoutManager.findLastVisibleItemPosition()
-                if (totalItemCount > 0 && lastVisible >= totalItemCount - PAGINATION_THRESHOLD) {
+                val headerCount = searchHeaderAdapter.itemCount
+                val movieCount = searchAdapter.itemCount
+                val lastVisibleMovieIndex =
+                    gridLayoutManager.findLastVisibleItemPosition() - headerCount
+                if (movieCount > 0 && lastVisibleMovieIndex >= movieCount - PAGINATION_THRESHOLD) {
                     viewModel.loadNextPage()
                 }
             }
@@ -345,116 +368,17 @@ class MainActivity : AppCompatActivity() {
             triggerSubtleHaptic(it)
             showFilterDialog()
         }
-
-        binding.btnResetFilters.setOnClickListener {
-            triggerSubtleHaptic(it)
-            viewModel.resetFilters()
-        }
     }
 
-    private fun setupDiscoveryChips() {
-        renderDiscoveryChips(emptyList())
-    }
-
-    private fun renderDiscoveryChips(recentQueries: List<String>) {
-        latestRecentSearches = recentQueries
-        val container = binding.layoutDiscoveryChips
-        container.removeAllViews()
-
-        val chipHeight = dpToPx(34)
-        val chipEndMargin = dpToPx(6)
-        val textColor = ContextCompat.getColor(this, R.color.color_text)
-        val softTextColor = ContextCompat.getColor(this, R.color.color_text_soft)
-
-        // Recent Search Chips (with remove × button)
-        recentQueries.take(MAX_RECENT_CHIPS).forEach { query ->
-            val chipRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_glass_chip_active)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    chipHeight
-                ).apply {
-                    marginEnd = chipEndMargin
-                }
-                setPadding(dpToPx(12), 0, dpToPx(6), 0)
-            }
-
-            val label = TextView(this).apply {
-                text = query
-                setTextColor(textColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-                isClickable = true
-                isFocusable = true
-                setPadding(0, dpToPx(6), dpToPx(4), dpToPx(6))
-                setOnClickListener {
-                    triggerSubtleHaptic(it)
-                    executeChipOrSuggestionSearch(query)
-                }
-            }
-
-            val removeIcon = ImageView(this).apply {
-                setImageResource(R.drawable.ic_close)
-                imageTintList = ColorStateList.valueOf(softTextColor)
-                contentDescription = getString(R.string.cd_remove_recent_search, query)
-                isClickable = true
-                isFocusable = true
-                layoutParams = LinearLayout.LayoutParams(dpToPx(24), dpToPx(24))
-                setPadding(dpToPx(5), dpToPx(5), dpToPx(5), dpToPx(5))
-                setOnClickListener {
-                    triggerSubtleHaptic(it)
-                    viewModel.deleteHistoryQuery(query)
-                }
-            }
-
-            chipRow.addView(label)
-            chipRow.addView(removeIcon)
-            container.addView(chipRow)
-        }
-
-        // Curated Quick-Discovery Frosted Pills
-        val discoveryPills = listOf(
-            DiscoveryChip(getString(R.string.chip_scifi)) { executeChipOrSuggestionSearch("Sci-Fi") },
-            DiscoveryChip(getString(R.string.chip_thriller)) { executeChipOrSuggestionSearch("Thriller") },
-            DiscoveryChip(getString(R.string.chip_nolan)) { executeChipOrSuggestionSearch("Nolan") },
-            DiscoveryChip(getString(R.string.chip_batman)) { executeChipOrSuggestionSearch("Batman") },
-            DiscoveryChip(getString(R.string.chip_2024)) {
-                hideKeyboard()
-                viewModel.applyFilters(type = "", year = "2024")
-            },
-            DiscoveryChip(getString(R.string.chip_series)) {
-                hideKeyboard()
-                viewModel.applyFilters(type = "series", year = "")
-            }
+    private fun syncSearchHeader(state: SearchUiState = viewModel.uiState.value) {
+        searchHeaderAdapter.updateState(
+            SearchHeaderState(
+                recentSearches = latestRecentSearches,
+                sectionLabel = buildSectionLabel(state),
+                hasActiveFilters = state.hasActiveFilters,
+                isDemoMode = state.isDemoMode
+            )
         )
-
-        discoveryPills.forEach { pill ->
-            val chip = TextView(this).apply {
-                text = pill.label
-                setTextColor(textColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                gravity = Gravity.CENTER
-                maxLines = 1
-                setBackgroundResource(R.drawable.bg_glass_chip)
-                isClickable = true
-                isFocusable = true
-                setPadding(dpToPx(11), 0, dpToPx(11), 0)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    chipHeight
-                ).apply {
-                    marginEnd = chipEndMargin
-                }
-                setOnClickListener {
-                    triggerSubtleHaptic(it)
-                    pill.onClick()
-                }
-            }
-            container.addView(chip)
-        }
     }
 
     private fun executeChipOrSuggestionSearch(query: String) {
@@ -482,11 +406,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnApiKey.setOnClickListener {
-            triggerSubtleHaptic(it)
-            openApiKeyDialog()
-        }
-
-        binding.btnDemoAddKey.setOnClickListener {
             triggerSubtleHaptic(it)
             openApiKeyDialog()
         }
@@ -692,7 +611,8 @@ class MainActivity : AppCompatActivity() {
                 launch {
                     viewModel.recentSearches.collect { recent ->
                         if (recent != latestRecentSearches) {
-                            renderDiscoveryChips(recent)
+                            latestRecentSearches = recent
+                            syncSearchHeader()
                         }
                     }
                 }
@@ -737,11 +657,9 @@ class MainActivity : AppCompatActivity() {
         )
         updateFloatingNavigation(state.activeTab)
 
-        binding.bannerDemoMode.isVisible = state.isDemoMode
         binding.viewApiKeyDemoDot.isVisible = state.isDemoMode
         binding.viewFilterBadge.isVisible = state.hasActiveFilters
-        binding.glassResetFilters.isVisible = state.hasActiveFilters
-        binding.tvFilterStatus.text = buildSectionLabel(state)
+        syncSearchHeader(state)
 
         when {
             state.isLoading -> {
@@ -752,7 +670,9 @@ class MainActivity : AppCompatActivity() {
 
             state.errorMessage != null && state.movies.isEmpty() -> {
                 binding.progressSearch.isVisible = false
-                binding.layoutMoviesContainer.isVisible = false
+                binding.layoutMoviesContainer.isVisible = true
+                searchAdapter.submitList(emptyList())
+                binding.layoutLoadMoreFooter.isVisible = false
                 binding.layoutSearchState.isVisible = true
                 binding.tvSearchStateTitle.text = getString(
                     if (state.isApiKeyError) {
@@ -768,7 +688,9 @@ class MainActivity : AppCompatActivity() {
 
             state.movies.isEmpty() -> {
                 binding.progressSearch.isVisible = false
-                binding.layoutMoviesContainer.isVisible = false
+                binding.layoutMoviesContainer.isVisible = true
+                searchAdapter.submitList(emptyList())
+                binding.layoutLoadMoreFooter.isVisible = false
                 binding.layoutSearchState.isVisible = true
                 binding.tvSearchStateTitle.text = getString(R.string.search_empty_title)
                 binding.tvSearchStateMessage.text = getString(R.string.search_empty_message)
@@ -888,15 +810,9 @@ class MainActivity : AppCompatActivity() {
         return (dp * resources.displayMetrics.density).toInt()
     }
 
-    private data class DiscoveryChip(
-        val label: String,
-        val onClick: () -> Unit
-    )
-
     companion object {
         private const val SUGGESTION_DEBOUNCE_MS = 200L
         private const val PAGINATION_THRESHOLD = 4
-        private const val MAX_RECENT_CHIPS = 4
         private const val MENU_SORT_RECENT = 1
         private const val MENU_SORT_RATING = 2
         private const val MENU_SORT_YEAR = 3

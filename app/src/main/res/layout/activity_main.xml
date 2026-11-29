@@ -80,7 +80,7 @@
                     android:layout_height="0dp"
                     android:layout_weight="1"
                     android:clipToPadding="false"
-                    android:paddingTop="276dp"
+                    android:paddingTop="128dp"
                     android:paddingBottom="112dp"
                     tools:listitem="@layout/item_movie" />
 
@@ -267,7 +267,32 @@
     </FrameLayout>
 
     <!-- =========================================================================
-         FLOATING TOP LIQUID GLASS CHROME (Overlaid ABOVE blurContentRoot)
+         APPLE iOS 26 SCROLL EDGE EFFECT PROGRESSIVE FADES
+         (Above blurContentRoot so scrolled cards soften cleanly; beneath floating
+         GlassBlurView chrome so live Gaussian blur still samples raw poster hues)
+         ========================================================================= -->
+    <View
+        android:id="@+id/viewEdgeFadeTop"
+        android:layout_width="match_parent"
+        android:layout_height="156dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_edge_fade_top"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/viewEdgeFadeBottom"
+        android:layout_width="match_parent"
+        android:layout_height="108dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_edge_fade_bottom"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no" />
+
+    <!-- =========================================================================
+         FLOATING TOP LIQUID GLASS CHROME (Overlaid ABOVE edge fades + blurContentRoot)
          ========================================================================= -->
     <LinearLayout
         android:id="@+id/topChromeContainer"
@@ -282,45 +307,36 @@
         android:paddingEnd="14dp"
         android:paddingBottom="6dp">
 
-        <!-- Floating Toolbar Row -->
+        <!-- Compact Floating Toolbar Row (Clean iOS Nav Header + Two Frosted Glass Orbs) -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:clipChildren="false">
 
-            <!-- Brand Liquid Glass Pill -->
-            <io.github.bennypepper.reelist.ui.GlassBlurView
-                android:id="@+id/glassBrandPill"
+            <TextView
+                android:id="@+id/tvToolbarTitle"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="match_parent"
                 android:layout_marginEnd="8dp"
-                android:elevation="6dp"
-                app:glassBlurRadius="24dp"
-                app:glassCornerRadius="22dp"
+                android:drawablePadding="10dp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:letterSpacing="-0.02"
+                android:maxLines="1"
+                android:paddingStart="2dp"
+                android:paddingEnd="8dp"
+                android:text="@string/app_name"
+                android:textColor="@color/color_text"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:drawableStartCompat="@drawable/bg_reel_badge"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/btnApiKey"
                 app:layout_constraintHorizontal_bias="0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <TextView
-                    android:id="@+id/tvToolbarTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:drawablePadding="9dp"
-                    android:ellipsize="end"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="15dp"
-                    android:text="@string/app_name"
-                    android:textColor="@color/color_text"
-                    android:textSize="17sp"
-                    android:textStyle="bold"
-                    app:drawableStartCompat="@drawable/bg_reel_badge" />
-            </io.github.bennypepper.reelist.ui.GlassBlurView>
+                app:layout_constraintTop_toTopOf="parent" />
 
             <!-- API Key Settings Liquid Glass Orb -->
             <io.github.bennypepper.reelist.ui.GlassBlurView
@@ -333,7 +349,7 @@
                 android:elevation="6dp"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:glassBlurRadius="22dp"
+                app:glassBlurRadius="26dp"
                 app:glassCornerRadius="24dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/btnThemeToggle"
@@ -368,7 +384,7 @@
                 android:elevation="6dp"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:glassBlurRadius="22dp"
+                app:glassBlurRadius="26dp"
                 app:glassCornerRadius="24dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -385,266 +401,108 @@
             </io.github.bennypepper.reelist.ui.GlassBlurView>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- SEARCH TAB FLOATING GLASS CONTROLS -->
+        <!-- SEARCH TAB FLOATING GLASS CONTROLS (Single Compact Search + Filter Row) -->
         <LinearLayout
             android:id="@+id/searchChromeGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:baselineAligned="false"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Live-Blurred Search Capsule + Filter Orb Row -->
-            <LinearLayout
-                android:id="@+id/searchRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:baselineAligned="false"
-                android:clipChildren="false"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <!-- Search Liquid Glass Capsule -->
-                <io.github.bennypepper.reelist.ui.GlassBlurView
-                    android:id="@+id/glassSearchCapsule"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:elevation="8dp"
-                    app:glassBlurRadius="24dp"
-                    app:glassCornerRadius="24dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="2dp">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginEnd="8dp"
-                            android:contentDescription="@string/cd_search_icon"
-                            android:src="@drawable/ic_search_nav"
-                            app:tint="@color/color_text_soft" />
-
-                        <AutoCompleteTextView
-                            android:id="@+id/actvMovieTitle"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:completionThreshold="1"
-                            android:hint="@string/search_hint"
-                            android:imeOptions="actionSearch"
-                            android:importantForAutofill="no"
-                            android:inputType="text"
-                            android:maxLines="1"
-                            android:padding="0dp"
-                            android:textColor="@color/color_text"
-                            android:textColorHint="@color/color_text_soft"
-                            android:textSize="14.5sp"
-                            tools:targetApi="o" />
-
-                        <ImageButton
-                            android:id="@+id/btnClearSearch"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/cd_clear_search"
-                            android:padding="14dp"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/ic_close"
-                            android:visibility="gone"
-                            app:tint="@color/color_text_soft" />
-                    </LinearLayout>
-                </io.github.bennypepper.reelist.ui.GlassBlurView>
-
-                <!-- Filter Liquid Glass Orb -->
-                <io.github.bennypepper.reelist.ui.GlassBlurView
-                    android:id="@+id/btnFilter"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:clickable="true"
-                    android:contentDescription="@string/cd_filter_results"
-                    android:elevation="8dp"
-                    android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:glassBlurRadius="24dp"
-                    app:glassCornerRadius="24dp">
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:importantForAccessibility="no"
-                        android:padding="13dp"
-                        android:src="@drawable/ic_filter"
-                        app:tint="@color/color_text" />
-
-                    <View
-                        android:id="@+id/viewFilterBadge"
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_filter_badge"
-                        android:visibility="gone" />
-                </io.github.bennypepper.reelist.ui.GlassBlurView>
-            </LinearLayout>
-
-            <!-- Frosted Quick-Discovery & Recent Search Chips -->
-            <HorizontalScrollView
-                android:id="@+id/hsvDiscoveryChips"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingStart="0dp"
-                android:paddingEnd="10dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/layoutDiscoveryChips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- Live-Blurred Frosted Demo Mode Banner -->
+            <!-- Search Liquid Glass Capsule -->
             <io.github.bennypepper.reelist.ui.GlassBlurView
-                android:id="@+id/bannerDemoMode"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:elevation="6dp"
-                android:visibility="gone"
-                app:glassBlurRadius="24dp"
-                app:glassCornerRadius="20dp"
-                tools:visibility="visible">
+                android:id="@+id/glassSearchCapsule"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:elevation="8dp"
+                app:glassBlurRadius="28dp"
+                app:glassCornerRadius="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
+                    android:layout_height="match_parent"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="8dp"
-                    android:paddingBottom="5dp">
+                    android:paddingStart="16dp"
+                    android:paddingEnd="2dp">
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         android:layout_marginEnd="8dp"
+                        android:contentDescription="@string/cd_search_icon"
+                        android:src="@drawable/ic_search_nav"
+                        app:tint="@color/color_text_soft" />
+
+                    <AutoCompleteTextView
+                        android:id="@+id/actvMovieTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:background="@null"
+                        android:completionThreshold="1"
+                        android:hint="@string/search_hint"
+                        android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:padding="0dp"
+                        android:textColor="@color/color_text"
+                        android:textColorHint="@color/color_text_soft"
+                        android:textSize="14.5sp"
+                        tools:targetApi="o" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/demo_banner_title"
-                            android:textColor="@color/color_text"
-                            android:textSize="12.5sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="1dp"
-                            android:text="@string/demo_banner_subtitle"
-                            android:textColor="@color/color_text_soft"
-                            android:textSize="11.5sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnDemoAddKey"
-                        android:layout_width="wrap_content"
+                    <ImageButton
+                        android:id="@+id/btnClearSearch"
+                        android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:backgroundTint="@color/color_cta_blue"
-                        android:insetTop="6dp"
-                        android:insetBottom="6dp"
-                        android:minWidth="0dp"
-                        android:paddingStart="13dp"
-                        android:paddingEnd="13dp"
-                        android:text="@string/demo_banner_action"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="12sp"
-                        app:cornerRadius="14dp" />
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_clear_search"
+                        android:padding="14dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_close"
+                        android:visibility="gone"
+                        app:tint="@color/color_text_soft" />
                 </LinearLayout>
             </io.github.bennypepper.reelist.ui.GlassBlurView>
 
-            <!-- Floating Section Label & Filter Reset Row -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+            <!-- Filter Liquid Glass Orb -->
+            <io.github.bennypepper.reelist.ui.GlassBlurView
+                android:id="@+id/btnFilter"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:clickable="true"
+                android:contentDescription="@string/cd_filter_results"
+                android:elevation="8dp"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:glassBlurRadius="28dp"
+                app:glassCornerRadius="24dp">
 
-                <io.github.bennypepper.reelist.ui.GlassBlurView
-                    android:id="@+id/glassSectionStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true"
-                    android:elevation="4dp"
-                    app:glassBlurRadius="20dp"
-                    app:glassCornerRadius="14dp">
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_filter"
+                    app:tint="@color/color_text" />
 
-                    <TextView
-                        android:id="@+id/tvFilterStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:letterSpacing="0.08"
-                        android:maxLines="1"
-                        android:paddingStart="11dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="11dp"
-                        android:paddingBottom="5dp"
-                        android:text="@string/section_trending"
-                        android:textAllCaps="true"
-                        android:textColor="@color/color_text"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </io.github.bennypepper.reelist.ui.GlassBlurView>
-
-                <io.github.bennypepper.reelist.ui.GlassBlurView
-                    android:id="@+id/glassResetFilters"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:elevation="4dp"
-                    android:visibility="gone"
-                    app:glassBlurRadius="20dp"
-                    app:glassCornerRadius="14dp">
-
-                    <TextView
-                        android:id="@+id/btnResetFilters"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:paddingStart="12dp"
-                        android:paddingEnd="12dp"
-                        android:text="@string/action_reset"
-                        android:textColor="@color/color_blue"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </io.github.bennypepper.reelist.ui.GlassBlurView>
-            </RelativeLayout>
+                <View
+                    android:id="@+id/viewFilterBadge"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_filter_badge"
+                    android:visibility="gone" />
+            </io.github.bennypepper.reelist.ui.GlassBlurView>
         </LinearLayout>
 
         <!-- FAVORITES / LIBRARY TAB FLOATING GLASS CONTROLS -->
@@ -673,7 +531,7 @@
                     android:layout_height="48dp"
                     android:layout_weight="1"
                     android:elevation="8dp"
-                    app:glassBlurRadius="24dp"
+                    app:glassBlurRadius="28dp"
                     app:glassCornerRadius="24dp">
 
                     <LinearLayout
@@ -742,7 +600,7 @@
                     android:elevation="8dp"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    app:glassBlurRadius="24dp"
+                    app:glassBlurRadius="28dp"
                     app:glassCornerRadius="24dp">
 
                     <TextView

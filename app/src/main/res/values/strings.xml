@@ -28,9 +28,7 @@
 
     <!-- Search Screen -->
     <string name="search_hint">Search movies, series&#8230;</string>
-    <string name="demo_banner_title">Demo catalog active</string>
-    <string name="demo_banner_subtitle">Add a free OMDb key for live search</string>
-    <string name="demo_banner_action">Add API Key</string>
+    <string name="demo_pill_label">Demo · Add key</string>
     <string name="section_trending">Trending now</string>
     <string name="section_search_results">Search results</string>
     <string name="section_results_count">Search results (%1$d)</string>
