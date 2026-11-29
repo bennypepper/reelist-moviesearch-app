@@ -19,6 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Search Movie"
+rootProject.name = "Reelist"
 include(":app")
- 
