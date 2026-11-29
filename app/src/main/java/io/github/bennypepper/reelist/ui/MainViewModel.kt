@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -24,6 +25,62 @@ import java.util.Locale
 enum class ActiveTab {
     SEARCH,
     FAVORITES
+}
+
+enum class LibraryFilter {
+    ALL,
+    WATCHLIST,
+    WATCHED
+}
+
+enum class LibrarySort {
+    RECENT,
+    RATING,
+    YEAR,
+    TITLE
+}
+
+private val FOUR_DIGIT_YEAR_REGEX = Regex("\\d{4}")
+
+internal fun parseSortableYear(rawYear: String): Int {
+    return FOUR_DIGIT_YEAR_REGEX.find(rawYear)?.value?.toIntOrNull() ?: Int.MIN_VALUE
+}
+
+internal fun parseSortableRating(rawRating: String): Double {
+    return rawRating.trim().toDoubleOrNull() ?: -1.0
+}
+
+fun filterAndSortLibrary(
+    movies: List<Movie>,
+    filter: LibraryFilter,
+    sort: LibrarySort
+): List<Movie> {
+    val filtered = when (filter) {
+        LibraryFilter.ALL -> movies
+        LibraryFilter.WATCHLIST -> movies.filter { !it.isWatched }
+        LibraryFilter.WATCHED -> movies.filter { it.isWatched }
+    }
+    return when (sort) {
+        LibrarySort.RECENT -> filtered.sortedWith(
+            compareByDescending<Movie> { it.savedAt }
+                .thenBy { it.title.trim().lowercase(Locale.ROOT) }
+        )
+
+        LibrarySort.RATING -> filtered.sortedWith(
+            compareByDescending<Movie> { parseSortableRating(it.imdbRating) }
+                .thenBy { it.title.trim().lowercase(Locale.ROOT) }
+        )
+
+        LibrarySort.YEAR -> filtered.sortedWith(
+            compareByDescending<Movie> { parseSortableYear(it.year) }
+                .thenBy { it.title.trim().lowercase(Locale.ROOT) }
+        )
+
+        LibrarySort.TITLE -> filtered.sortedWith(
+            compareBy<Movie> { it.title.trim().lowercase(Locale.ROOT) }
+                .thenBy { it.imdbID }
+        )
+    }
 }
 
 data class SearchUiState(
@@ -66,6 +123,30 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     val favorites: StateFlow<List<Movie>> = repository.favoriteMovies.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    private val _libraryFilter = MutableStateFlow(LibraryFilter.ALL)
+    val libraryFilter: StateFlow<LibraryFilter> = _libraryFilter.asStateFlow()
+
+    private val _librarySort = MutableStateFlow(LibrarySort.RECENT)
+    val librarySort: StateFlow<LibrarySort> = _librarySort.asStateFlow()
+
+    val displayedFavorites: StateFlow<List<Movie>> = combine(
+        favorites,
+        _libraryFilter,
+        _librarySort
+    ) { list, filter, sort ->
+        filterAndSortLibrary(list, filter, sort)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
+    val recentSearches: StateFlow<List<String>> = repository.recentSearchHistory.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
@@ -348,6 +429,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(activeTab = tab) }
     }
 
+    fun setLibraryFilter(filter: LibraryFilter) {
+        _libraryFilter.value = filter
+    }
+
+    fun setLibrarySort(sort: LibrarySort) {
+        _librarySort.value = sort
+    }
+
     fun toggleFavorite(movie: Movie) {
         viewModelScope.launch {
             val isNowFavorite = repository.toggleFavorite(movie)
@@ -359,10 +448,52 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun restoreFavorite(movie: Movie) {
+        viewModelScope.launch {
+            repository.restoreFavorite(movie)
+        }
+    }
+
+    fun toggleWatched(movie: Movie) {
+        viewModelScope.launch {
+            val updated = repository.toggleWatched(movie)
+            _toastEvents.tryEmit(
+                if (updated.isWatched) {
+                    "Marked \"${updated.title}\" as watched"
+                } else {
+                    "Moved \"${updated.title}\" to watchlist"
+                }
+            )
+            if (updated.isFavorite && !repository.isDemoMode() && !updated.hasCompleteDetails()) {
+                launch {
+                    repository.fetchAndCacheDetailsForFavorite(updated.imdbID)
+                }
+            }
+        }
+    }
+
+    fun setPersonalRating(movie: Movie, rating: Int) {
+        viewModelScope.launch {
+            val updated = repository.setPersonalRating(movie, rating)
+            if (updated.isFavorite && !repository.isDemoMode() && !updated.hasCompleteDetails()) {
+                launch {
+                    repository.fetchAndCacheDetailsForFavorite(updated.imdbID)
+                }
+            }
+        }
+    }
+
     fun queryHistorySuggestions(prefix: String) {
         suggestionsJob?.cancel()
         suggestionsJob = viewModelScope.launch {
             _historySuggestions.value = repository.getHistorySuggestions(prefix)
+        }
+    }
+
+    fun deleteHistoryQuery(query: String) {
+        viewModelScope.launch {
+            repository.deleteHistoryQuery(query)
+            _historySuggestions.value = repository.getHistorySuggestions("")
         }
     }
 

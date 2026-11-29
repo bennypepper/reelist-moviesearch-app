@@ -87,6 +87,37 @@ object OmdbParser {
                 return ApiResult.ApiError("Movie details missing IMDb identifier.")
             }
 
+            var rottenTomatoes = "N/A"
+            var metacritic = "N/A"
+            val ratingsArray = root.optJSONArray("Ratings")
+            if (ratingsArray != null) {
+                for (i in 0 until ratingsArray.length()) {
+                    val item = ratingsArray.optJSONObject(i) ?: continue
+                    val source = item.optString("Source", "").trim()
+                    val value = item.optString("Value", "").trim()
+                    if (value.isEmpty() || value.equals("N/A", ignoreCase = true)) continue
+                    when {
+                        source.equals("Rotten Tomatoes", ignoreCase = true) &&
+                            rottenTomatoes == "N/A" -> rottenTomatoes = value
+                        source.equals("Metacritic", ignoreCase = true) &&
+                            metacritic == "N/A" -> metacritic = value
+                    }
+                }
+            }
+            if (metacritic == "N/A") {
+                val rawMetascore = root.optString("Metascore", "").trim()
+                if (rawMetascore.isNotEmpty() && !rawMetascore.equals("N/A", ignoreCase = true)) {
+                    metacritic = if (rawMetascore.contains("/")) {
+                        rawMetascore
+                    } else {
+                        "$rawMetascore/100"
+                    }
+                }
+            }
+
+            val awards = root.optString("Awards", "N/A").trim().ifBlank { "N/A" }
+            val boxOffice = root.optString("BoxOffice", "N/A").trim().ifBlank { "N/A" }
+
             val movie = Movie(
                 imdbID = imdbID,
                 title = root.optString("Title", "Untitled").ifBlank { "Untitled" },
@@ -102,7 +133,11 @@ object OmdbParser {
                 actors = root.optString("Actors", "N/A").ifBlank { "N/A" },
                 plot = root.optString("Plot", "N/A").ifBlank { "N/A" },
                 imdbRating = root.optString("imdbRating", "N/A").ifBlank { "N/A" },
-                isFavorite = false
+                isFavorite = false,
+                rottenTomatoesRating = rottenTomatoes,
+                metacriticRating = metacritic,
+                awards = awards,
+                boxOffice = boxOffice
             )
             ApiResult.Success(movie)
         } catch (e: JSONException) {

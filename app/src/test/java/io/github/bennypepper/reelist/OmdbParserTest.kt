@@ -104,10 +104,18 @@ class OmdbParserTest {
               "Writer": "Jonathan Nolan, Christopher Nolan",
               "Actors": "Matthew McConaughey, Anne Hathaway",
               "Plot": "Explorers travel through a wormhole in space.",
+              "Awards": "Won 1 Oscar. 44 wins & 148 nominations total",
               "Poster": "http://example.com/interstellar.jpg",
+              "Ratings": [
+                { "Source": "Internet Movie Database", "Value": "8.7/10" },
+                { "Source": "Rotten Tomatoes", "Value": "73%" },
+                { "Source": "Metacritic", "Value": "74/100" }
+              ],
+              "Metascore": "74",
               "imdbRating": "8.7",
               "imdbID": "tt0816692",
               "Type": "movie",
+              "BoxOffice": "$188,020,017",
               "Response": "True"
             }
         """.trimIndent()
@@ -119,9 +127,56 @@ class OmdbParserTest {
         assertEquals("Interstellar", movie.title)
         assertEquals("https://example.com/interstellar.jpg", movie.posterUrl)
         assertEquals("8.7", movie.imdbRating)
+        assertEquals("73%", movie.rottenTomatoesRating)
+        assertEquals("74/100", movie.metacriticRating)
+        assertEquals("Won 1 Oscar. 44 wins & 148 nominations total", movie.awards)
+        assertEquals("$188,020,017", movie.boxOffice)
         assertEquals("Christopher Nolan", movie.director)
         assertEquals("169 min", movie.runtime)
         assertFalse(movie.isFavorite)
+    }
+
+    @Test
+    fun parseDetailResponse_fallsBackToMetascoreAndDefaultsMissingFieldsToNA() {
+        val jsonWithMetascore = """
+            {
+              "Title": "Inception",
+              "Year": "2010",
+              "imdbID": "tt1375666",
+              "Ratings": [
+                { "Source": "Rotten Tomatoes", "Value": "87%" }
+              ],
+              "Metascore": "74",
+              "Awards": "N/A",
+              "BoxOffice": "",
+              "Response": "True"
+            }
+        """.trimIndent()
+
+        val result = OmdbParser.parseDetailResponse(jsonWithMetascore)
+        assertTrue(result is ApiResult.Success)
+        val movie = (result as ApiResult.Success).data
+        assertEquals("87%", movie.rottenTomatoesRating)
+        assertEquals("74/100", movie.metacriticRating)
+        assertEquals("N/A", movie.awards)
+        assertEquals("N/A", movie.boxOffice)
+
+        val minimalJson = """
+            {
+              "Title": "Minimal",
+              "Year": "2020",
+              "imdbID": "tt9999999",
+              "Metascore": "N/A",
+              "Response": "True"
+            }
+        """.trimIndent()
+        val minimalResult = OmdbParser.parseDetailResponse(minimalJson)
+        assertTrue(minimalResult is ApiResult.Success)
+        val minimalMovie = (minimalResult as ApiResult.Success).data
+        assertEquals("N/A", minimalMovie.rottenTomatoesRating)
+        assertEquals("N/A", minimalMovie.metacriticRating)
+        assertEquals("N/A", minimalMovie.awards)
+        assertEquals("N/A", minimalMovie.boxOffice)
     }
 
     @Test

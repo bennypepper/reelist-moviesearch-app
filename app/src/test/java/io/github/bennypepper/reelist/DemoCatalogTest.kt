@@ -1,6 +1,10 @@
 package io.github.bennypepper.reelist
 
+import io.github.bennypepper.reelist.data.local.hasAwards
+import io.github.bennypepper.reelist.data.local.hasBoxOffice
 import io.github.bennypepper.reelist.data.local.hasCompleteDetails
+import io.github.bennypepper.reelist.data.local.hasMetacritic
+import io.github.bennypepper.reelist.data.local.hasRottenTomatoes
 import io.github.bennypepper.reelist.data.local.hasValidRating
 import io.github.bennypepper.reelist.data.remote.DemoCatalog
 import org.junit.Assert.assertEquals
@@ -18,6 +22,11 @@ class DemoCatalogTest {
         assertEquals(12, items.map { it.imdbID }.toSet().size)
         assertTrue(items.all { it.hasCompleteDetails() })
         assertTrue(items.all { it.hasValidRating() })
+        assertTrue(items.all { it.hasRottenTomatoes() })
+        assertTrue(items.all { it.hasMetacritic() })
+        assertTrue(items.all { it.hasAwards() })
+        assertTrue(items.filter { it.type == "movie" }.all { it.hasBoxOffice() })
+        assertTrue(items.filter { it.type == "series" }.none { it.hasBoxOffice() })
         assertTrue(items.any { it.type == "movie" })
         assertTrue(items.any { it.type == "series" })
     }

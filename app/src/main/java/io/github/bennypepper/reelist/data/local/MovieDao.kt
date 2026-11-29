@@ -27,11 +27,17 @@ interface MovieDao {
     @Query("SELECT * FROM search_history ORDER BY timestamp DESC LIMIT 10")
     suspend fun getRecentHistory(): List<SearchHistory>
 
+    @Query("SELECT * FROM search_history ORDER BY timestamp DESC LIMIT 8")
+    fun getRecentHistoryFlow(): Flow<List<SearchHistory>>
+
     @Query("SELECT * FROM search_history WHERE query = :query COLLATE NOCASE LIMIT 1")
     suspend fun getHistoryByQuery(query: String): SearchHistory?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHistory(history: SearchHistory)
+
+    @Query("DELETE FROM search_history WHERE query = :query COLLATE NOCASE")
+    suspend fun deleteHistoryByQuery(query: String)
 
     @Query("DELETE FROM search_history")
     suspend fun clearHistory()

@@ -2,6 +2,8 @@ package io.github.bennypepper.reelist.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.util.Locale
 
 @Entity(tableName = "movie_cache")
@@ -21,7 +23,14 @@ data class Movie(
     val actors: String = "N/A",
     val plot: String = "N/A",
     val imdbRating: String = "N/A",
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    val rottenTomatoesRating: String = "N/A",
+    val metacriticRating: String = "N/A",
+    val awards: String = "N/A",
+    val boxOffice: String = "N/A",
+    val isWatched: Boolean = false,
+    val personalRating: Int = 0,
+    val savedAt: Long = 0L
 )
 
 private fun String.isUnavailable(): Boolean {
@@ -68,4 +77,24 @@ fun Movie.displayType(): String {
         normalized.isEmpty() -> "MOVIE"
         else -> normalized.uppercase(Locale.ROOT)
     }
+}
+
+fun Movie.hasRottenTomatoes(): Boolean = !rottenTomatoesRating.isUnavailable()
+
+fun Movie.hasMetacritic(): Boolean = !metacriticRating.isUnavailable()
+
+fun Movie.hasAwards(): Boolean = !awards.isUnavailable()
+
+fun Movie.hasBoxOffice(): Boolean = !boxOffice.isUnavailable()
+
+fun Movie.imdbWebUrl(): String = "https://www.imdb.com/title/${imdbID.trim()}/"
+
+fun Movie.youtubeTrailerSearchUrl(): String {
+    val cleanTitle = title.trim()
+    val cleanYear = year.trim().takeUnless { it.isUnavailable() }.orEmpty()
+    val searchTerms = listOf(cleanTitle, cleanYear, "official trailer")
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+    val encoded = URLEncoder.encode(searchTerms, StandardCharsets.UTF_8.name())
+    return "https://www.youtube.com/results?search_query=$encoded"
 }

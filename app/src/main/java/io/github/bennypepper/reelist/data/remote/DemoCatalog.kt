@@ -20,7 +20,11 @@ object DemoCatalog {
             writer = "Christopher Nolan",
             actors = "Leonardo DiCaprio, Joseph Gordon-Levitt, Elliot Page",
             plot = "A thief who steals corporate secrets through dream-sharing technology is offered a chance to erase his criminal record by planting an idea inside a CEO's subconscious.",
-            imdbRating = "8.8"
+            imdbRating = "8.8",
+            rottenTomatoesRating = "87%",
+            metacriticRating = "74/100",
+            awards = "Won 4 Oscars. 159 wins & 220 nominations total",
+            boxOffice = "$292,587,330"
         ),
         Movie(
             imdbID = "tt0816692",
@@ -36,7 +40,11 @@ object DemoCatalog {
             writer = "Jonathan Nolan, Christopher Nolan",
             actors = "Matthew McConaughey, Anne Hathaway, Jessica Chastain",
             plot = "When Earth becomes uninhabitable in the future, a former NASA pilot leads a team of explorers through a wormhole near Saturn to find a new home for humanity.",
-            imdbRating = "8.7"
+            imdbRating = "8.7",
+            rottenTomatoesRating = "73%",
+            metacriticRating = "74/100",
+            awards = "Won 1 Oscar. 44 wins & 148 nominations total",
+            boxOffice = "$188,020,017"
         ),
         Movie(
             imdbID = "tt0468569",
@@ -52,7 +60,11 @@ object DemoCatalog {
             writer = "Jonathan Nolan, Christopher Nolan, David S. Goyer",
             actors = "Christian Bale, Heath Ledger, Aaron Eckhart",
             plot = "When a ruthless criminal mastermind known as the Joker wreaks havoc on Gotham City, Batman must confront the thin line between heroism and vigilantism.",
-            imdbRating = "9.0"
+            imdbRating = "9.0",
+            rottenTomatoesRating = "94%",
+            metacriticRating = "84/100",
+            awards = "Won 2 Oscars. 164 wins & 164 nominations total",
+            boxOffice = "$534,987,076"
         ),
         Movie(
             imdbID = "tt15239678",
@@ -68,7 +80,11 @@ object DemoCatalog {
             writer = "Denis Villeneuve, Jon Spaihts, Frank Herbert",
             actors = "Timothee Chalamet, Zendaya, Rebecca Ferguson",
             plot = "Paul Atreides unites with Chani and the Fremen on Arrakis while seeking revenge against the conspirators who destroyed his family and weighing the fate of the known universe.",
-            imdbRating = "8.5"
+            imdbRating = "8.5",
+            rottenTomatoesRating = "92%",
+            metacriticRating = "79/100",
+            awards = "Won 2 Oscars. 88 wins & 254 nominations total",
+            boxOffice = "$282,144,358"
         ),
         Movie(
             imdbID = "tt0903747",
@@ -84,7 +100,11 @@ object DemoCatalog {
             writer = "Vince Gilligan",
             actors = "Bryan Cranston, Aaron Paul, Anna Gunn",
             plot = "Diagnosed with terminal lung cancer, a high school chemistry teacher turns to manufacturing methamphetamine with a former student to secure his family's financial future.",
-            imdbRating = "9.5"
+            imdbRating = "9.5",
+            rottenTomatoesRating = "96%",
+            metacriticRating = "87/100",
+            awards = "Won 16 Primetime Emmys. 169 wins & 269 nominations total",
+            boxOffice = "N/A"
         ),
         Movie(
             imdbID = "tt0245429",
@@ -100,7 +120,11 @@ object DemoCatalog {
             writer = "Hayao Miyazaki",
             actors = "Rumi Hiiragi, Miyu Irino, Mari Natsuki",
             plot = "During her family's move to the suburbs, a ten-year-old girl wanders into a mysterious spirit world ruled by gods and witches, and must work in a bathhouse to free her parents.",
-            imdbRating = "8.6"
+            imdbRating = "8.6",
+            rottenTomatoesRating = "96%",
+            metacriticRating = "96/100",
+            awards = "Won 1 Oscar. 58 wins & 31 nominations total",
+            boxOffice = "$15,205,725"
         ),
         Movie(
             imdbID = "tt2543164",
@@ -116,7 +140,11 @@ object DemoCatalog {
             writer = "Eric Heisserer, Ted Chiang",
             actors = "Amy Adams, Jeremy Renner, Forest Whitaker",
             plot = "A gifted linguist is recruited by the military to communicate with extraterrestrial visitors after twelve mysterious spacecraft touch down across the globe.",
-            imdbRating = "7.9"
+            imdbRating = "7.9",
+            rottenTomatoesRating = "94%",
+            metacriticRating = "81/100",
+            awards = "Won 1 Oscar. 70 wins & 269 nominations total",
+            boxOffice = "$100,546,139"
         ),
         Movie(
             imdbID = "tt11280740",
@@ -132,7 +160,11 @@ object DemoCatalog {
             writer = "Dan Erickson",
             actors = "Adam Scott, Britt Lower, Zach Cherry",
             plot = "Mark leads a team of office workers whose memories have been surgically divided between their work and personal lives, until a mysterious colleague prompts him to uncover the truth.",
-            imdbRating = "8.7"
+            imdbRating = "8.7",
+            rottenTomatoesRating = "97%",
+            metacriticRating = "83/100",
+            awards = "Won 2 Primetime Emmys. 27 wins & 93 nominations total",
+            boxOffice = "N/A"
         ),
         Movie(
             imdbID = "tt15398776",
@@ -148,7 +180,11 @@ object DemoCatalog {
             writer = "Christopher Nolan, Kai Bird, Martin Sherwin",
             actors = "Cillian Murphy, Emily Blunt, Matt Damon",
             plot = "The story of theoretical physicist J. Robert Oppenheimer and his pivotal role in leading the Manhattan Project during World War II.",
-            imdbRating = "8.3"
+            imdbRating = "8.3",
+            rottenTomatoesRating = "93%",
+            metacriticRating = "90/100",
+            awards = "Won 7 Oscars. 363 wins & 380 nominations total",
+            boxOffice = "$329,862,540"
         ),
         Movie(
             imdbID = "tt0111161",
@@ -164,7 +200,11 @@ object DemoCatalog {
             writer = "Stephen King, Frank Darabont",
             actors = "Tim Robbins, Morgan Freeman, Bob Gunton",
             plot = "Wrongfully convicted banker Andy Dufresne builds an enduring friendship with fellow inmate Red while quietly holding onto hope inside Shawshank State Penitentiary.",
-            imdbRating = "9.3"
+            imdbRating = "9.3",
+            rottenTomatoesRating = "89%",
+            metacriticRating = "82/100",
+            awards = "Nominated for 7 Oscars. 21 wins & 42 nominations total",
+            boxOffice = "$28,767,189"
         ),
         Movie(
             imdbID = "tt9362722",
@@ -180,7 +220,11 @@ object DemoCatalog {
             writer = "Phil Lord, Christopher Miller, Dave Callaham",
             actors = "Shameik Moore, Hailee Steinfeld, Oscar Isaac",
             plot = "Miles Morales catapults across the Multiverse, encountering an elite team of Spider-People charged with protecting its existence while clashing over how to handle a new threat.",
-            imdbRating = "8.5"
+            imdbRating = "8.5",
+            rottenTomatoesRating = "95%",
+            metacriticRating = "86/100",
+            awards = "Nominated for 1 Oscar. 103 wins & 167 nominations total",
+            boxOffice = "$381,593,754"
         ),
         Movie(
             imdbID = "tt7366338",
@@ -196,7 +240,11 @@ object DemoCatalog {
             writer = "Craig Mazin",
             actors = "Jared Harris, Stellan Skarsgard, Emily Watson",
             plot = "Following the 1986 nuclear disaster in Soviet Ukraine, scientists and emergency responders race to contain the fallout and expose the institutional failures behind the catastrophe.",
-            imdbRating = "9.3"
+            imdbRating = "9.3",
+            rottenTomatoesRating = "95%",
+            metacriticRating = "82/100",
+            awards = "Won 10 Primetime Emmys. 84 wins & 61 nominations total",
+            boxOffice = "N/A"
         )
     )
 

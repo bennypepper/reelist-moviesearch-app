@@ -7,13 +7,17 @@ import io.github.bennypepper.reelist.data.local.Movie
 import io.github.bennypepper.reelist.data.local.MovieDao
 import io.github.bennypepper.reelist.data.local.ReelistPreferences
 import io.github.bennypepper.reelist.data.local.SearchHistory
+import io.github.bennypepper.reelist.data.local.hasAwards
 import io.github.bennypepper.reelist.data.local.hasCompleteDetails
+import io.github.bennypepper.reelist.data.local.hasMetacritic
+import io.github.bennypepper.reelist.data.local.hasRottenTomatoes
 import io.github.bennypepper.reelist.data.remote.ApiResult
 import io.github.bennypepper.reelist.data.remote.DemoCatalog
 import io.github.bennypepper.reelist.data.remote.OmdbApiClient
 import io.github.bennypepper.reelist.data.remote.SearchPage
 import io.github.bennypepper.reelist.ui.MovieDetailResult
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class MovieRepository(
     private val movieDao: MovieDao,
@@ -23,6 +27,9 @@ class MovieRepository(
 ) {
 
     val favoriteMovies: Flow<List<Movie>> = movieDao.getFavoriteMovies()
+
+    val recentSearchHistory: Flow<List<String>> = movieDao.getRecentHistoryFlow()
+        .map { entries -> entries.map { it.query } }
 
     fun getSavedCustomApiKey(): String = preferences.getApiKey()
 
@@ -104,8 +111,20 @@ class MovieRepository(
         val demoMode = isDemoMode()
 
         if (cached != null && cached.hasCompleteDetails()) {
+            val enriched = if (
+                demoMode &&
+                !cached.hasRottenTomatoes() &&
+                !cached.hasMetacritic() &&
+                !cached.hasAwards()
+            ) {
+                DemoCatalog.findById(imdbID)?.withUserStateFrom(cached)?.also {
+                    movieDao.insertMovie(it)
+                } ?: cached
+            } else {
+                cached
+            }
             return MovieDetailResult(
-                movie = cached,
+                movie = enriched,
                 isFromCache = true,
                 isDemo = demoMode,
                 errorMessage = null
@@ -113,9 +132,7 @@ class MovieRepository(
         }
 
         if (demoMode) {
-            val demoMovie = DemoCatalog.findById(imdbID)?.copy(
-                isFavorite = cached?.isFavorite ?: false
-            )
+            val demoMovie = DemoCatalog.findById(imdbID)?.withUserStateFrom(cached)
             if (demoMovie != null) {
                 return MovieDetailResult(
                     movie = demoMovie,
@@ -134,7 +151,8 @@ class MovieRepository(
 
         return when (val result = apiClient.fetchMovieDetail(imdbID, getEffectiveApiKey())) {
             is ApiResult.Success -> {
-                val merged = result.data.copy(isFavorite = cached?.isFavorite ?: false)
+                val latest = movieDao.getMovieById(imdbID) ?: cached
+                val merged = result.data.withUserStateFrom(latest)
                 movieDao.insertMovie(merged)
                 MovieDetailResult(
                     movie = merged,
@@ -168,14 +186,91 @@ class MovieRepository(
 
     suspend fun toggleFavorite(movie: Movie): Boolean {
         val existing = movieDao.getMovieById(movie.imdbID)
-        val newFavoriteState = !(existing?.isFavorite ?: movie.isFavorite)
-        val enrichedBase = when {
-            existing != null && existing.hasCompleteDetails() && !movie.hasCompleteDetails() -> existing
-            !movie.hasCompleteDetails() -> DemoCatalog.findById(movie.imdbID) ?: movie
-            else -> movie
+        val wasFavorite = existing?.isFavorite ?: movie.isFavorite
+        val newFavoriteState = !wasFavorite
+        val enrichedBase = resolveBaseMovie(movie, existing)
+        val preservedSavedAt = existing?.savedAt ?: movie.savedAt
+        val savedAt = if (newFavoriteState) {
+            System.currentTimeMillis()
+        } else {
+            preservedSavedAt
         }
-        movieDao.insertMovie(enrichedBase.copy(isFavorite = newFavoriteState))
+        movieDao.insertMovie(
+            enrichedBase.copy(
+                isFavorite = newFavoriteState,
+                isWatched = existing?.isWatched ?: movie.isWatched,
+                personalRating = existing?.personalRating ?: movie.personalRating,
+                savedAt = savedAt
+            )
+        )
         return newFavoriteState
+    }
+
+    suspend fun restoreFavorite(movie: Movie) {
+        val existing = movieDao.getMovieById(movie.imdbID)
+        val enrichedBase = resolveBaseMovie(movie, existing)
+        val savedAt = when {
+            movie.savedAt > 0L -> movie.savedAt
+            (existing?.savedAt ?: 0L) > 0L -> existing?.savedAt ?: 0L
+            else -> System.currentTimeMillis()
+        }
+        movieDao.insertMovie(
+            enrichedBase.copy(
+                isFavorite = true,
+                isWatched = movie.isWatched,
+                personalRating = movie.personalRating.coerceIn(0, 5),
+                savedAt = savedAt
+            )
+        )
+    }
+
+    suspend fun toggleWatched(movie: Movie): Movie {
+        val existing = movieDao.getMovieById(movie.imdbID)
+        val wasFavorite = existing?.isFavorite ?: movie.isFavorite
+        val currentWatched = existing?.isWatched ?: movie.isWatched
+        val newWatched = !currentWatched
+        val existingSavedAt = existing?.savedAt ?: movie.savedAt
+        val savedAt = if (!wasFavorite) {
+            System.currentTimeMillis()
+        } else {
+            existingSavedAt
+        }
+        val enrichedBase = resolveBaseMovie(movie, existing)
+        val updated = enrichedBase.copy(
+            isFavorite = true,
+            isWatched = newWatched,
+            personalRating = existing?.personalRating ?: movie.personalRating,
+            savedAt = savedAt
+        )
+        movieDao.insertMovie(updated)
+        return updated
+    }
+
+    suspend fun setPersonalRating(movie: Movie, rating: Int): Movie {
+        val clamped = rating.coerceIn(0, 5)
+        val existing = movieDao.getMovieById(movie.imdbID)
+        val enrichedBase = resolveBaseMovie(movie, existing)
+        val currentFavorite = existing?.isFavorite ?: movie.isFavorite
+        val currentWatched = existing?.isWatched ?: movie.isWatched
+        val currentSavedAt = existing?.savedAt ?: movie.savedAt
+
+        val updated = if (clamped > 0) {
+            enrichedBase.copy(
+                isFavorite = true,
+                isWatched = true,
+                personalRating = clamped,
+                savedAt = if (currentSavedAt > 0L) currentSavedAt else System.currentTimeMillis()
+            )
+        } else {
+            enrichedBase.copy(
+                isFavorite = currentFavorite,
+                isWatched = currentWatched,
+                personalRating = 0,
+                savedAt = currentSavedAt
+            )
+        }
+        movieDao.insertMovie(updated)
+        return updated
     }
 
     suspend fun fetchAndCacheDetailsForFavorite(imdbID: String) {
@@ -188,9 +283,39 @@ class MovieRepository(
         val result = apiClient.fetchMovieDetail(imdbID = imdbID, apiKey = effectiveKey)
         if (result is ApiResult.Success) {
             val latest = movieDao.getMovieById(imdbID)
-            val preserveFavorite = latest?.isFavorite ?: true
-            movieDao.insertMovie(result.data.copy(isFavorite = preserveFavorite))
+            val merged = result.data.copy(
+                isFavorite = latest?.isFavorite ?: true,
+                isWatched = latest?.isWatched ?: false,
+                personalRating = latest?.personalRating ?: 0,
+                savedAt = latest?.savedAt ?: 0L
+            )
+            movieDao.insertMovie(merged)
         }
+    }
+
+    suspend fun deleteHistoryQuery(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isNotEmpty()) {
+            movieDao.deleteHistoryByQuery(trimmed)
+        }
+    }
+
+    private fun resolveBaseMovie(movie: Movie, existing: Movie?): Movie {
+        return when {
+            existing != null && existing.hasCompleteDetails() && !movie.hasCompleteDetails() -> existing
+            !movie.hasCompleteDetails() -> DemoCatalog.findById(movie.imdbID) ?: movie
+            else -> movie
+        }
+    }
+
+    private fun Movie.withUserStateFrom(existing: Movie?): Movie {
+        if (existing == null) return this
+        return copy(
+            isFavorite = existing.isFavorite,
+            isWatched = existing.isWatched,
+            personalRating = existing.personalRating,
+            savedAt = existing.savedAt
+        )
     }
 
     suspend fun recordSearchHistory(rawQuery: String) {

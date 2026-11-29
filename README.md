@@ -10,13 +10,15 @@ Originally created for the **Mobile Programming** course at **Ma Chung Universit
 
 ## Features
 
-- **Liquid Glass / Glassmorphism UI**: Inspired by Apple Human Interface Guidelines (Materials and Liquid Glass), featuring a soft ambient aurora canvas, specular top-lit frosted glass chrome (toolbar pills, search capsule, cards, and chips), a floating translucent bottom dock over scrolling posters, and real Android 12+ (`API 31+`) Gaussian backdrop blur on bottom sheets with graceful translucent fallbacks on older devices.
+- **Cross-Version Real-Time Liquid Glass UI (Android 10+)**: Inspired by Apple Human Interface Guidelines (Materials and Liquid Glass), featuring a soft ambient aurora canvas, specular top-lit frosted glass chrome (toolbar pills, search capsule, cards, and chips), a floating translucent bottom dock over scrolling posters, GPU `RenderEffect` / `FLAG_BLUR_BEHIND` backdrop blur on Android 12+ (`API 31+`), and a pure-Kotlin real-time StackBlur backdrop path on Android 10 and 11 (keeping `minSdk 24`).
 - **Real-Time OMDb Search & Pagination**: Search movies and TV series via the HTTPS OMDb REST API with paginated loading and typed error handling.
-- **Built-in Offline Demo Mode**: Launches directly into a curated 12-title offline catalog (movies and TV series with complete plots, cast, directors, and ratings) when no OMDb API key is configured.
+- **Quick-Discovery & Recent Search Chips**: One-tap frosted discovery pills and Room-backed recent search chips right beneath the search bar for instant exploration and history cleanup.
+- **Rich Ratings, Awards & Quick Actions**: Detail bottom sheets display IMDb, Rotten Tomatoes, and Metacritic score pills alongside Awards and Box Office metadata, plus one-tap **Watch Trailer** (YouTube) and **IMDb** links.
+- **Watchlist, Watched Tracking & Personal Ratings**: Track titles across **All**, **Watchlist**, and **Watched** views, rate watched entries with 1 to 5 personal stars, sort your library by Recent, Rating, Year, or Title, and swipe to remove favorites with instant **Snackbar Undo**.
+- **Built-in Offline Demo Mode**: Launches directly into a curated 12-title offline catalog (movies and TV series with complete plots, cast, directors, IMDb/Rotten Tomatoes/Metacritic scores, awards, and box office data) when no OMDb API key is configured.
 - **In-App & Build-Time API Key Setup**: Paste a personal OMDb key inside the app's API Key bottom sheet or inject `OMDB_API_KEY` via `local.properties` or an environment variable.
 - **Advanced Filtering**: Filter both search results and trending titles by media type (All, Movies, Series) and release year.
-- **Search History & Autocomplete**: Persisted search history with instant prefix suggestions powered by Room.
-- **Offline-Ready Favorites**: Bookmark titles into Room SQLite; live favorites automatically fetch and cache full metadata and posters for offline reading.
+- **Offline-Ready Favorites & Non-Destructive Room Migrations**: Bookmark titles into Room SQLite with automatic metadata caching and non-destructive schema migration (`v2 -> v3`) that preserves saved favorites across upgrades.
 - **Flicker-Free Dark & Light Themes**: Persisted Light and Dark Liquid Glass themes applied in `ReelistApplication` before the first activity renders, preserving search state and active tab across theme toggles and configuration changes.
 - **Share Sheet Support**: Share formatted movie and series summaries directly with other apps.
 
@@ -28,9 +30,9 @@ Originally created for the **Mobile Programming** course at **Ma Chung Universit
 - **Android SDK**: `compileSdk 35`, `targetSdk 35`, `minSdk 24`
 - **Architecture**: MVVM (`AndroidViewModel`, `StateFlow`, `SharedFlow`, `MovieRepository`)
 - **Concurrency**: Kotlin Coroutines (`viewModelScope`, `Dispatchers.IO`)
-- **Local Storage**: Room Persistence Library with KSP schema export + `SharedPreferences`
+- **Local Storage**: Room Persistence Library (Schema v3 with KSP export and `MIGRATION_2_3`) + `SharedPreferences`
 - **Image Loading**: Glide 4.16 with disk caching and color-coded initials fallback
-- **UI**: XML ViewBinding, Material Components, Apple HIG-inspired Liquid Glass surfaces (specular layered drawables, floating frosted dock, Android 12+ `FLAG_BLUR_BEHIND` backdrop blur), `RecyclerView` (`ListAdapter` + `DiffUtil`), `BottomSheetDialogFragment`, and `WindowInsetsCompat` edge-to-edge handling
+- **UI**: XML ViewBinding, Material Components, Apple HIG-inspired Liquid Glass surfaces (specular layered drawables, floating frosted dock, Android 12+ `RenderEffect` / `FLAG_BLUR_BEHIND` blur + Android 10-11 pure-Kotlin StackBlur), `RecyclerView` (`ListAdapter` + `DiffUtil` + `ItemTouchHelper` swipe-to-undo), `BottomSheetDialogFragment`, and `WindowInsetsCompat` edge-to-edge handling
 - **Networking & Parsing**: HTTPS-only `HttpURLConnection` with strict timeouts and `org.json`
 
 ---
@@ -75,7 +77,7 @@ Reelist runs in **Demo Mode** by default with zero setup. To enable live OMDb se
 
 - [app/src/main/java/io/github/bennypepper/reelist/](app/src/main/java/io/github/bennypepper/reelist/) - Kotlin source code (`ReelistApplication`, `data/local`, `data/remote`, `data/MovieRepository`, `ui`)
 - [app/src/main/res/](app/src/main/res/) - XML layouts, vector drawables, day/night themes, and localized string resources
-- [app/src/test/java/io/github/bennypepper/reelist/](app/src/test/java/io/github/bennypepper/reelist/) - JUnit 4 unit tests for OMDb parsing, URL encoding, model extensions, and Demo Catalog filtering
+- [app/src/test/java/io/github/bennypepper/reelist/](app/src/test/java/io/github/bennypepper/reelist/) - JUnit 4 unit tests for OMDb parsing, URL encoding, model extensions, Demo Catalog metadata/filtering, and library filter/sort logic
 - [gradle/libs.versions.toml](gradle/libs.versions.toml) - Centralized Gradle Version Catalog
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) - GitHub Actions workflow running unit tests, lint, and debug assembly
 

@@ -3,9 +3,15 @@ package io.github.bennypepper.reelist
 import io.github.bennypepper.reelist.data.local.Movie
 import io.github.bennypepper.reelist.data.local.displayInitials
 import io.github.bennypepper.reelist.data.local.displayType
+import io.github.bennypepper.reelist.data.local.hasAwards
+import io.github.bennypepper.reelist.data.local.hasBoxOffice
 import io.github.bennypepper.reelist.data.local.hasCompleteDetails
+import io.github.bennypepper.reelist.data.local.hasMetacritic
+import io.github.bennypepper.reelist.data.local.hasRottenTomatoes
 import io.github.bennypepper.reelist.data.local.hasValidRating
+import io.github.bennypepper.reelist.data.local.imdbWebUrl
 import io.github.bennypepper.reelist.data.local.normalizedPosterUrl
+import io.github.bennypepper.reelist.data.local.youtubeTrailerSearchUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -58,5 +64,56 @@ class MovieExtensionsTest {
         assertEquals("MOVIE", Movie("tt1", "A", "2020", type = "movie").displayType())
         assertEquals("SERIES", Movie("tt2", "B", "2020", type = "Series").displayType())
         assertEquals("MOVIE", Movie("tt3", "C", "2020", type = "   ").displayType())
+    }
+
+    @Test
+    fun richMetadataHelpers_detectAvailableVsUnavailableValues() {
+        val rich = Movie(
+            imdbID = "tt1375666",
+            title = "Inception",
+            year = "2010",
+            rottenTomatoesRating = "87%",
+            metacriticRating = "74/100",
+            awards = "Won 4 Oscars.",
+            boxOffice = "$292,587,330"
+        )
+        assertTrue(rich.hasRottenTomatoes())
+        assertTrue(rich.hasMetacritic())
+        assertTrue(rich.hasAwards())
+        assertTrue(rich.hasBoxOffice())
+
+        val unavailable = Movie(
+            imdbID = "tt2",
+            title = "Unknown",
+            year = "2020",
+            rottenTomatoesRating = "N/A",
+            metacriticRating = "  ",
+            awards = "n/a",
+            boxOffice = ""
+        )
+        assertFalse(unavailable.hasRottenTomatoes())
+        assertFalse(unavailable.hasMetacritic())
+        assertFalse(unavailable.hasAwards())
+        assertFalse(unavailable.hasBoxOffice())
+    }
+
+    @Test
+    fun externalLinks_buildImdbAndEncodedYoutubeTrailerUrls() {
+        val movie = Movie(
+            imdbID = " tt15239678 ",
+            title = "Dune: Part Two & More",
+            year = "2024"
+        )
+        assertEquals("https://www.imdb.com/title/tt15239678/", movie.imdbWebUrl())
+        assertEquals(
+            "https://www.youtube.com/results?search_query=Dune%3A+Part+Two+%26+More+2024+official+trailer",
+            movie.youtubeTrailerSearchUrl()
+        )
+
+        val unknownYear = Movie(imdbID = "tt1", title = "Inception", year = "N/A")
+        assertEquals(
+            "https://www.youtube.com/results?search_query=Inception+official+trailer",
+            unknownYear.youtubeTrailerSearchUrl()
+        )
     }
 }
