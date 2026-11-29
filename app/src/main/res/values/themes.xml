@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Reelist" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/color_blue</item>
+        <item name="colorPrimary">@color/color_cta_blue</item>
         <item name="colorPrimaryVariant">@color/color_blue_press</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/color_red</item>
-        <item name="colorSecondaryVariant">@color/color_red</item>
+        <item name="colorSecondary">@color/color_cta_red</item>
+        <item name="colorSecondaryVariant">@color/color_cta_red</item>
         <item name="colorOnSecondary">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowBackground">@color/color_bg</item>
@@ -15,7 +15,7 @@
 
     <style name="ThemeOverlay.Reelist.BottomSheetDialog" parent="ThemeOverlay.MaterialComponents.DayNight.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.Reelist.BottomSheet.Modal</item>
-        <item name="android:backgroundDimAmount">0.28</item>
+        <item name="android:backgroundDimAmount">0.18</item>
     </style>
 
     <style name="Widget.Reelist.BottomSheet.Modal" parent="Widget.MaterialComponents.BottomSheet.Modal">

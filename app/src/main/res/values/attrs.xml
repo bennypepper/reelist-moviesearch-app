@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="GlassBlurView">
+        <attr name="glassCornerRadius" format="dimension" />
+        <attr name="glassBlurRadius" format="dimension" />
+        <attr name="glassTintTop" format="color" />
+        <attr name="glassTintBottom" format="color" />
+        <attr name="glassFallbackTintTop" format="color" />
+        <attr name="glassFallbackTintBottom" format="color" />
+        <attr name="glassSpecularTop" format="color" />
+        <attr name="glassSpecularMid" format="color" />
+        <attr name="glassSpecularBottom" format="color" />
+        <attr name="glassStrokeWidth" format="dimension" />
+    </declare-styleable>
+</resources>

@@ -8,7 +8,6 @@
     <string name="toolbar_favorites">Favorites</string>
 
     <!-- Content Descriptions -->
-    <string name="cd_brand_mark">Reelist brand mark</string>
     <string name="cd_api_key_settings">OMDb API key settings</string>
     <string name="cd_toggle_theme">Toggle dark or light theme</string>
     <string name="cd_search_icon">Search</string>
@@ -19,8 +18,13 @@
     <string name="cd_add_favorite">Add %1$s to favorites</string>
     <string name="cd_remove_favorite">Remove %1$s from favorites</string>
     <string name="cd_remove_favorite_generic">Remove favorite</string>
-    <string name="cd_rating_star">IMDb rating</string>
     <string name="cd_no_favorites_icon">No favorites</string>
+    <string name="cd_remove_recent_search">Remove %1$s from recent searches</string>
+    <plurals name="cd_rate_stars">
+        <item quantity="one">Rate %1$d star out of 5</item>
+        <item quantity="other">Rate %1$d stars out of 5</item>
+    </plurals>
+    <string name="cd_sort_favorites">Sort favorites</string>
 
     <!-- Search Screen -->
     <string name="search_hint">Search movies, series&#8230;</string>
@@ -44,14 +48,35 @@
     <string name="search_error_title">Unable to load results</string>
     <string name="search_api_key_error_title">OMDb API key needed</string>
 
-    <!-- Favorites Screen -->
-    <string name="section_my_favorites">My favorites</string>
+    <!-- Discovery & Recent Search Chips -->
+    <string name="chip_scifi">Sci-Fi</string>
+    <string name="chip_thriller">Thriller</string>
+    <string name="chip_nolan">Nolan</string>
+    <string name="chip_batman">Batman</string>
+    <string name="chip_2024">2024</string>
+    <string name="chip_series">Series</string>
+
+    <!-- Favorites / Library Screen -->
+    <string name="section_my_favorites">My library</string>
     <plurals name="favorites_count_badge">
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
     <string name="favorites_empty_title">No favorites yet</string>
     <string name="favorites_empty_message">Tap the heart on any title in Search to save it here for offline access.</string>
+    <string name="favorites_filter_empty_title">Nothing in this view</string>
+    <string name="favorites_filter_empty_message">Switch filters or mark titles as watched from their detail sheet.</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_watchlist">Watchlist</string>
+    <string name="library_filter_watched">Watched</string>
+    <string name="library_sort_recent">Recent</string>
+    <string name="library_sort_rating">Rating</string>
+    <string name="library_sort_year">Year</string>
+    <string name="library_sort_title">Title</string>
+    <string name="badge_watched">Watched</string>
+    <string name="badge_personal_rating">★ %1$d/5</string>
+    <string name="snackbar_removed_favorite">Removed %1$s</string>
+    <string name="action_undo">Undo</string>
 
     <!-- Movie Card & Row -->
     <string name="card_rating_format">★ %1$s</string>
@@ -65,7 +90,16 @@
     <string name="detail_status_demo">Demo catalog</string>
     <string name="detail_status_live">Live from OMDb</string>
     <string name="detail_status_partial">Showing cached summary</string>
-    <string name="detail_rating_format">%1$s / 10</string>
+    <string name="detail_rating_format">★ %1$s</string>
+    <string name="detail_rt_format">RT %1$s</string>
+    <string name="detail_mc_format">MC %1$s</string>
+    <string name="detail_awards_label">Awards</string>
+    <string name="detail_mark_watched">Mark as Watched</string>
+    <string name="detail_watched">Watched</string>
+    <string name="detail_your_rating">Your rating</string>
+    <string name="detail_watch_trailer">Watch Trailer</string>
+    <string name="detail_open_imdb">IMDb</string>
+    <string name="detail_no_browser_app">No app available to open this link.</string>
     <string name="detail_not_available">Not available</string>
     <string name="detail_section_synopsis">Synopsis</string>
     <string name="detail_section_cast">Cast</string>

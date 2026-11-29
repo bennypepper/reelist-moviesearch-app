@@ -1,44 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand & Glass Palette (Light Mode) -->
-    <color name="color_bg">#F2F6FC</color>
-    <color name="color_surface">#CCFFFFFF</color>
-    <color name="color_text">#10141C</color>
-    <color name="color_text_soft">#545E6E</color>
-    <color name="color_border">#2E64748B</color>
-    <color name="color_blue">#2563EB</color>
-    <color name="color_blue_soft">#242563EB</color>
-    <color name="color_blue_press">#1D4ED8</color>
+    <!-- Brand & Base Palette (Light Mode) -->
+    <color name="color_bg">#DCE8FC</color>
+    <color name="color_bg_end">#E6E2FE</color>
+    <color name="color_surface">#66FFFFFF</color>
+    <color name="color_text">#0F172A</color>
+    <color name="color_text_soft">#334155</color>
+    <color name="color_blue">#1D4ED8</color>
+    <color name="color_cta_blue">#2563EB</color>
+    <color name="color_blue_press">#1E40AF</color>
     <color name="color_red">#E11D48</color>
-    <color name="color_red_soft">#22E11D48</color>
+    <color name="color_cta_red">#E11D48</color>
+    <color name="color_red_soft">#2EE11D48</color>
     <color name="white">#FFFFFF</color>
 
-    <!-- Apple HIG Liquid Glass & Material Tokens (Light Mode) -->
-    <color name="glass_chrome_top">#EBFFFFFF</color>
-    <color name="glass_chrome_bottom">#C7F2F7FF</color>
-    <color name="glass_card_top">#E8FFFFFF</color>
-    <color name="glass_card_bottom">#CCF5F9FF</color>
-    <color name="glass_sheet_top">#F2FFFFFF</color>
-    <color name="glass_sheet_bottom">#E3F3F7FD</color>
-    <color name="glass_specular_top">#FFFFFFFF</color>
-    <color name="glass_specular_bottom">#4D94A3B8</color>
-    <color name="glass_nav_capsule_top">#F5FFFFFF</color>
-    <color name="glass_nav_capsule_bottom">#E6F1F6FF</color>
-    <color name="glass_tab_pill_bg">#2B2563EB</color>
-    <color name="glass_tab_pill_stroke">#3D2563EB</color>
-    <color name="glass_demo_top">#D9EBF3FF</color>
-    <color name="glass_demo_bottom">#BFE1ECFF</color>
-    <color name="glass_pill_scrim_top">#BD111622</color>
-    <color name="glass_pill_scrim_bottom">#9E0B0E16</color>
-    <color name="glass_pill_specular">#59FFFFFF</color>
+    <!-- Real-Time Liquid Glass (GlassBlurView) Tokens (Light Mode) -->
+    <color name="glass_blur_tint_top">#59FFFFFF</color>
+    <color name="glass_blur_tint_bottom">#36FFFFFF</color>
+    <color name="glass_blur_fallback_top">#ADFFFFFF</color>
+    <color name="glass_blur_fallback_bottom">#8CEEF4FF</color>
+    <color name="glass_rim_specular_top">#E0FFFFFF</color>
+    <color name="glass_rim_specular_mid">#55FFFFFF</color>
+    <color name="glass_rim_specular_bottom">#80FFFFFF</color>
 
-    <!-- Ambient Atmospheric Aurora Orbs (Light Mode) -->
-    <color name="ambient_orb_cobalt_start">#452F6FED</color>
-    <color name="ambient_orb_cobalt_mid">#1C2F6FED</color>
-    <color name="ambient_orb_cobalt_end">#002F6FED</color>
-    <color name="ambient_orb_indigo_start">#3B6366F1</color>
-    <color name="ambient_orb_indigo_mid">#166366F1</color>
-    <color name="ambient_orb_indigo_end">#006366F1</color>
-    <color name="ambient_orb_rose_start">#2CE11D48</color>
-    <color name="ambient_orb_rose_end">#00E11D48</color>
+    <!-- Floating Liquid Glass Dock Active Bubble & Nav Text (Light Mode) -->
+    <color name="glass_tab_pill_top">#85FFFFFF</color>
+    <color name="glass_tab_pill_bottom">#4DFFFFFF</color>
+    <color name="glass_tab_pill_rim">#CCFFFFFF</color>
+    <color name="glass_nav_active">#1D4ED8</color>
+    <color name="glass_nav_inactive">#2D3748</color>
+
+    <!-- Translucent Frosted Cards & Bottom Sheets (Light Mode) -->
+    <color name="glass_card_top">#7AFFFFFF</color>
+    <color name="glass_card_bottom">#52FFFFFF</color>
+    <color name="glass_card_rim">#CCFFFFFF</color>
+    <color name="glass_sheet_top">#99F4F8FF</color>
+    <color name="glass_sheet_bottom">#AEECF2FF</color>
+    <color name="glass_sheet_rim">#F0FFFFFF</color>
+    <color name="glass_sheet_handle">#591E293B</color>
+
+    <!-- Translucent Frosted Sheet Controls & Poster Overlays (Light Mode) -->
+    <color name="glass_control_top">#66FFFFFF</color>
+    <color name="glass_control_bottom">#47FFFFFF</color>
+    <color name="glass_control_fill">#66FFFFFF</color>
+    <color name="glass_control_rim">#CCFFFFFF</color>
+    <color name="glass_chip_top">#99FFFFFF</color>
+    <color name="glass_chip_bottom">#73FFFFFF</color>
+    <color name="glass_chip_rim">#E0FFFFFF</color>
+    <color name="glass_pill_scrim_top">#B30F172A</color>
+    <color name="glass_pill_scrim_bottom">#8C0B1120</color>
+    <color name="glass_pill_specular">#70FFFFFF</color>
+
+    <!-- Luminous iOS Wallpaper Chromatic Aurora Orbs (Light Mode) -->
+    <color name="ambient_orb_cobalt_start">#CC72B4FF</color>
+    <color name="ambient_orb_cobalt_mid">#6672B4FF</color>
+    <color name="ambient_orb_cobalt_end">#0072B4FF</color>
+    <color name="ambient_orb_indigo_start">#C8A896FF</color>
+    <color name="ambient_orb_indigo_mid">#60A896FF</color>
+    <color name="ambient_orb_indigo_end">#00A896FF</color>
+    <color name="ambient_orb_rose_start">#C2FF9EC4</color>
+    <color name="ambient_orb_rose_mid">#59FF9EC4</color>
+    <color name="ambient_orb_rose_end">#00FF9EC4</color>
+    <color name="ambient_orb_aqua_start">#BD76E4F7</color>
+    <color name="ambient_orb_aqua_mid">#5476E4F7</color>
+    <color name="ambient_orb_aqua_end">#0076E4F7</color>
 </resources>

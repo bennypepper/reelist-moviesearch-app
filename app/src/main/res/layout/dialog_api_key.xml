@@ -9,7 +9,7 @@
 
     <!-- Bottom Sheet Drag Handle -->
     <View
-        android:layout_width="36dp"
+        android:layout_width="38dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
@@ -28,7 +28,6 @@
             android:layout_height="34dp"
             android:layout_marginEnd="10dp"
             android:background="@drawable/bg_rounded_button"
-            android:backgroundTint="@color/color_blue_soft"
             android:padding="8dp">
 
             <ImageView
@@ -48,17 +47,16 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Current Mode Badge -->
+    <!-- Current Mode Frosted Pill -->
     <TextView
         android:id="@+id/tvApiKeyStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_rounded_button"
-        android:backgroundTint="@color/color_blue_soft"
-        android:paddingStart="10dp"
+        android:background="@drawable/bg_glass_chip_active"
+        android:paddingStart="11dp"
         android:paddingTop="5dp"
-        android:paddingEnd="10dp"
+        android:paddingEnd="11dp"
         android:paddingBottom="5dp"
         android:textColor="@color/color_blue"
         android:textSize="12sp"
@@ -75,7 +73,7 @@
         android:textColor="@color/color_text_soft"
         android:textSize="13sp" />
 
-    <!-- Key Input Field -->
+    <!-- Frosted Glass Key Input Field -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -114,31 +112,32 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <!-- Save Button -->
+    <!-- Primary Save Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSaveApiKey"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="8dp"
-        android:backgroundTint="@color/color_blue"
+        android:backgroundTint="@color/color_cta_blue"
         android:text="@string/api_key_save"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="14sp"
         app:cornerRadius="14dp" />
 
-    <!-- Demo Mode / Clear Button -->
+    <!-- Frosted Glass Demo Mode / Clear Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnUseDemoMode"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:backgroundTint="@color/glass_control_fill"
         android:text="@string/api_key_use_demo"
         android:textAllCaps="false"
         android:textColor="@color/color_text"
         android:textSize="13.5sp"
         app:cornerRadius="14dp"
-        app:strokeColor="@color/color_border"
+        app:strokeColor="@color/glass_control_rim"
         app:strokeWidth="1dp" />
 </LinearLayout>

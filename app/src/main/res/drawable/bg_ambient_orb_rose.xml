@@ -2,6 +2,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
     <gradient
+        android:centerColor="@color/ambient_orb_rose_mid"
         android:endColor="@color/ambient_orb_rose_end"
         android:gradientRadius="50%p"
         android:startColor="@color/ambient_orb_rose_start"

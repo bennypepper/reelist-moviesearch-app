@@ -1,6 +1,7 @@
 package io.github.bennypepper.reelist.ui
 
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -113,7 +114,10 @@ class MovieAdapter(
                 bindFavorite(movie, isFavorite)
                 bindPoster(binding.ivPoster, binding.tvPosterInitials, movie)
 
-                binding.btnCardHeart.setOnClickListener { onFavoriteClick(movie) }
+                binding.btnCardHeart.setOnClickListener {
+                    triggerSubtleHaptic(it)
+                    onFavoriteClick(movie)
+                }
                 binding.root.setOnClickListener { onMovieClick(movie) }
             }
 
@@ -166,11 +170,26 @@ class MovieAdapter(
                     context.getString(R.string.row_meta_two, movie.year, typeLabel)
                 }
 
+                val hasWatched = movie.isWatched
+                val hasPersonalRating = movie.personalRating in 1..5
+                binding.layoutRowBadges.isVisible = hasWatched || hasPersonalRating
+                binding.tvRowWatchedBadge.isVisible = hasWatched
+                binding.tvRowPersonalRating.isVisible = hasPersonalRating
+                if (hasPersonalRating) {
+                    binding.tvRowPersonalRating.text = context.getString(
+                        R.string.badge_personal_rating,
+                        movie.personalRating
+                    )
+                }
+
                 binding.btnRemove.contentDescription = context.getString(
                     R.string.cd_remove_favorite,
                     movie.title
                 )
-                binding.btnRemove.setOnClickListener { onFavoriteClick(movie) }
+                binding.btnRemove.setOnClickListener {
+                    triggerSubtleHaptic(it)
+                    onFavoriteClick(movie)
+                }
                 binding.root.setOnClickListener { onMovieClick(movie) }
 
                 bindPoster(binding.ivPoster, binding.tvPosterInitials, movie)
@@ -201,35 +220,43 @@ class MovieAdapter(
         private const val VIEW_TYPE_ROW = 1
         private const val PAYLOAD_FAVORITE = "payload_favorite"
 
-        private val PLACEHOLDER_COLORS = intArrayOf(
-            0xFF22345E.toInt(),
-            0xFF154A46.toInt(),
-            0xFF2A2360.toInt(),
-            0xFF1C4E63.toInt(),
-            0xFF16294F.toInt(),
-            0xFF3B264D.toInt()
+        private val POSTER_GRADIENTS = arrayOf(
+            intArrayOf(0xFF1E1B4B.toInt(), 0xFF2563EB.toInt(), 0xFF06B6D4.toInt()),
+            intArrayOf(0xFF4C1D95.toInt(), 0xFFC026D3.toInt(), 0xFFFB7185.toInt()),
+            intArrayOf(0xFF064E3B.toInt(), 0xFF0D9488.toInt(), 0xFF38BDF8.toInt()),
+            intArrayOf(0xFF7F1D1D.toInt(), 0xFFEA580C.toInt(), 0xFFF59E0B.toInt()),
+            intArrayOf(0xFF312E81.toInt(), 0xFF6366F1.toInt(), 0xFFEC4899.toInt()),
+            intArrayOf(0xFF0F172A.toInt(), 0xFF0284C7.toInt(), 0xFF2DD4BF.toInt())
         )
 
         fun placeholderColorFor(title: String): Int {
-            val index = Math.floorMod(title.hashCode(), PLACEHOLDER_COLORS.size)
-            return PLACEHOLDER_COLORS[index]
+            val index = Math.floorMod(title.hashCode(), POSTER_GRADIENTS.size)
+            return POSTER_GRADIENTS[index][1]
+        }
+
+        fun placeholderDrawableFor(title: String): GradientDrawable {
+            val index = Math.floorMod(title.hashCode(), POSTER_GRADIENTS.size)
+            return GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                POSTER_GRADIENTS[index]
+            )
         }
 
         fun bindPoster(imageView: ImageView, initialsView: TextView, movie: Movie) {
-            val fallbackColor = placeholderColorFor(movie.title)
+            val fallbackDrawable = placeholderDrawableFor(movie.title)
             val initials = movie.displayInitials()
             val posterUrl = movie.normalizedPosterUrl()
 
             if (posterUrl == null) {
                 Glide.with(imageView).clear(imageView)
                 imageView.setImageDrawable(null)
-                imageView.setBackgroundColor(fallbackColor)
+                imageView.background = fallbackDrawable
                 initialsView.text = initials
                 initialsView.isVisible = true
                 return
             }
 
-            imageView.setBackgroundColor(fallbackColor)
+            imageView.background = fallbackDrawable
             initialsView.text = initials
             initialsView.isVisible = true
 
@@ -244,7 +271,7 @@ class MovieAdapter(
                         target: Target<Drawable>,
                         isFirstResource: Boolean
                     ): Boolean {
-                        imageView.setBackgroundColor(fallbackColor)
+                        imageView.background = fallbackDrawable
                         initialsView.text = initials
                         initialsView.isVisible = true
                         return false

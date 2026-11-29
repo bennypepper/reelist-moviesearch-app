@@ -29,8 +29,8 @@
 
         <!-- Thumbnail Poster -->
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="52dp"
-            android:layout_height="74dp"
+            android:layout_width="54dp"
+            android:layout_height="78dp"
             android:layout_marginEnd="12dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
@@ -52,8 +52,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
+                    android:shadowColor="#40000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
                     android:textColor="@color/white"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:visibility="gone"
                     tools:text="IN"
@@ -83,10 +87,55 @@
                 android:id="@+id/tvYear"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:textColor="@color/color_text_soft"
                 android:textSize="12sp"
                 tools:text="2010 · Movie · ★ 8.8" />
+
+            <!-- Watched & Personal Star Rating Frosted Badges -->
+            <LinearLayout
+                android:id="@+id/layoutRowBadges"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tvRowWatchedBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_glass_chip_active"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
+                    android:text="@string/badge_watched"
+                    android:textColor="@color/color_blue"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <TextView
+                    android:id="@+id/tvRowPersonalRating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_glass_chip"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
+                    android:textColor="@color/color_text"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="★ 5/5"
+                    tools:visibility="visible" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Accessible 48dp Touch Frame for Frosted Remove Button -->

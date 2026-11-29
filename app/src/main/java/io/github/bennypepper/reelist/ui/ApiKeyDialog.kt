@@ -57,10 +57,12 @@ class ApiKeyDialog : BottomSheetDialogFragment() {
         }
 
         binding.btnSaveApiKey.setOnClickListener {
+            triggerSubtleHaptic(it)
             submitKey()
         }
 
         binding.btnUseDemoMode.setOnClickListener {
+            triggerSubtleHaptic(it)
             viewModel.clearCustomApiKey()
             dismiss()
         }
@@ -68,13 +70,15 @@ class ApiKeyDialog : BottomSheetDialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).apply {
-            setOnShowListener { applyGlassBlur() }
+            setOnShowListener {
+                applyGlassBlur(activity?.findViewById(R.id.blurContentRoot))
+            }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        dialog?.applyGlassBlur()
+        dialog?.applyGlassBlur(activity?.findViewById(R.id.blurContentRoot))
     }
 
     override fun onDestroyView() {

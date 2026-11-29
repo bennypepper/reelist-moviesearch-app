@@ -3,12 +3,23 @@ package io.github.bennypepper.reelist.ui
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RenderEffect
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -17,12 +28,17 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupMenu
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -35,9 +51,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.snackbar.Snackbar
 import io.github.bennypepper.reelist.R
 import io.github.bennypepper.reelist.data.local.Movie
 import io.github.bennypepper.reelist.data.local.ReelistPreferences
@@ -46,6 +65,7 @@ import io.github.bennypepper.reelist.databinding.DialogSearchFilterBinding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 class MainActivity : AppCompatActivity() {
 
@@ -56,9 +76,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchAdapter: MovieAdapter
     private lateinit var favoritesAdapter: MovieAdapter
     private lateinit var suggestionsAdapter: ArrayAdapter<String>
+    private lateinit var glassChromeViews: List<GlassBlurView>
 
     private var suggestionDebounceJob: Job? = null
     private var suppressAutocomplete = false
+    private var latestRecentSearches: List<String> = emptyList()
+    private var totalFavoritesCount: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -73,7 +96,9 @@ class MainActivity : AppCompatActivity() {
         applyWindowInsets()
         setupRecyclerViews()
         setupSearchControls()
+        setupDiscoveryChips()
         setupToolbarActions()
+        setupLibraryControls()
         setupFloatingNavigation()
         setupStateActions()
         restoreInitialSearchText()
@@ -83,41 +108,96 @@ class MainActivity : AppCompatActivity() {
     private fun applyGlassEffects() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             binding.ambientBackdrop.setRenderEffect(
-                RenderEffect.createBlurEffect(96f, 96f, Shader.TileMode.CLAMP)
+                RenderEffect.createBlurEffect(88f, 88f, Shader.TileMode.CLAMP)
             )
+        }
+
+        glassChromeViews = listOf(
+            binding.glassBrandPill,
+            binding.btnApiKey,
+            binding.btnThemeToggle,
+            binding.glassSearchCapsule,
+            binding.btnFilter,
+            binding.bannerDemoMode,
+            binding.glassSectionStatus,
+            binding.glassResetFilters,
+            binding.glassLibrarySegment,
+            binding.btnLibrarySort,
+            binding.glassFavoritesHeader,
+            binding.glassFavoritesCount,
+            binding.bottomNavContainer
+        )
+
+        val target = binding.blurContentRoot
+        glassChromeViews.forEach { glassView ->
+            glassView.bindBlurTarget(target)
         }
     }
 
-    private fun applyWindowInsets() {
-        val initialAppBarTop = binding.appBarLayout.paddingTop
-        ViewCompat.setOnApplyWindowInsetsListener(binding.appBarLayout) { view, windowInsets ->
-            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(top = initialAppBarTop + bars.top)
-            windowInsets
-        }
+    private fun refreshGlassChrome() {
+        glassChromeViews.forEach { it.refreshBlur() }
+    }
 
+    private fun applyWindowInsets() {
+        val initialTopChromePadding = binding.topChromeContainer.paddingTop
         val initialDockBottomMargin =
-            (binding.floatingNavDock.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+            (binding.bottomNavContainer.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
         val initialMoviesBottomPadding = binding.rvMovies.paddingBottom
         val initialFavoritesBottomPadding = binding.rvFavorites.paddingBottom
         val initialFooterBottomPadding = binding.layoutLoadMoreFooter.paddingBottom
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer) { view, windowInsets ->
-            val bars = windowInsets.getInsets(
+            val safeInsets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(left = bars.left, right = bars.right)
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 
-            binding.floatingNavDock.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = initialDockBottomMargin + navBars.bottom
+            view.updatePadding(left = safeInsets.left, right = safeInsets.right)
+            binding.topChromeContainer.updatePadding(top = initialTopChromePadding + systemBars.top)
+
+            binding.bottomNavContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = initialDockBottomMargin + systemBars.bottom
             }
-            binding.rvMovies.updatePadding(bottom = initialMoviesBottomPadding + navBars.bottom)
-            binding.rvFavorites.updatePadding(bottom = initialFavoritesBottomPadding + navBars.bottom)
+            binding.rvMovies.updatePadding(bottom = initialMoviesBottomPadding + systemBars.bottom)
+            binding.rvFavorites.updatePadding(bottom = initialFavoritesBottomPadding + systemBars.bottom)
             binding.layoutLoadMoreFooter.updatePadding(
-                bottom = initialFooterBottomPadding + navBars.bottom
+                bottom = initialFooterBottomPadding + systemBars.bottom
+            )
+            binding.layoutSearchState.updatePadding(
+                bottom = initialMoviesBottomPadding + systemBars.bottom
+            )
+            binding.tvNoFavorites.updatePadding(
+                bottom = initialFavoritesBottomPadding + systemBars.bottom
             )
             windowInsets
+        }
+
+        val extraTopClearance = dpToPx(6)
+        binding.topChromeContainer.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val topPadding = v.height + extraTopClearance
+            if (binding.rvMovies.paddingTop != topPadding) {
+                val oldTop = binding.rvMovies.paddingTop
+                val wasAtTop = !binding.rvMovies.canScrollVertically(-1) ||
+                    binding.rvMovies.computeVerticalScrollOffset() <= oldTop
+                binding.rvMovies.updatePadding(top = topPadding)
+                binding.layoutSearchState.updatePadding(top = topPadding)
+                if (wasAtTop) {
+                    (binding.rvMovies.layoutManager as? GridLayoutManager)
+                        ?.scrollToPositionWithOffset(0, 0)
+                }
+            }
+            if (binding.rvFavorites.paddingTop != topPadding) {
+                val oldTop = binding.rvFavorites.paddingTop
+                val wasAtTop = !binding.rvFavorites.canScrollVertically(-1) ||
+                    binding.rvFavorites.computeVerticalScrollOffset() <= oldTop
+                binding.rvFavorites.updatePadding(top = topPadding)
+                binding.tvNoFavorites.updatePadding(top = topPadding)
+                if (wasAtTop) {
+                    (binding.rvFavorites.layoutManager as? LinearLayoutManager)
+                        ?.scrollToPositionWithOffset(0, 0)
+                }
+            }
+            refreshGlassChrome()
         }
     }
 
@@ -126,13 +206,17 @@ class MainActivity : AppCompatActivity() {
         searchAdapter = MovieAdapter(
             isListView = false,
             onMovieClick = ::openMovieDetail,
-            onFavoriteClick = { movie -> viewModel.toggleFavorite(movie) }
+            onFavoriteClick = { movie ->
+                triggerSubtleHaptic(binding.rvMovies)
+                viewModel.toggleFavorite(movie)
+            }
         )
         binding.rvMovies.layoutManager = gridLayoutManager
         binding.rvMovies.adapter = searchAdapter
 
         binding.rvMovies.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                refreshGlassChrome()
                 if (dy <= 0) return
                 val state = viewModel.uiState.value
                 if (!state.canLoadMore) return
@@ -147,10 +231,51 @@ class MainActivity : AppCompatActivity() {
         favoritesAdapter = MovieAdapter(
             isListView = true,
             onMovieClick = ::openMovieDetail,
-            onFavoriteClick = { movie -> viewModel.toggleFavorite(movie) }
+            onFavoriteClick = { movie ->
+                triggerSubtleHaptic(binding.rvFavorites)
+                removeFavoriteWithUndo(movie)
+            }
         )
         binding.rvFavorites.layoutManager = LinearLayoutManager(this)
         binding.rvFavorites.adapter = favoritesAdapter
+
+        binding.rvFavorites.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                refreshGlassChrome()
+            }
+        })
+
+        val swipeCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean = false
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+                val removedMovie = favoritesAdapter.currentList.getOrNull(position) ?: return
+                triggerSubtleHaptic(binding.rvFavorites)
+                removeFavoriteWithUndo(removedMovie)
+            }
+        }
+        ItemTouchHelper(swipeCallback).attachToRecyclerView(binding.rvFavorites)
+    }
+
+    private fun removeFavoriteWithUndo(movie: Movie) {
+        viewModel.toggleFavorite(movie)
+        Snackbar.make(
+            binding.rootContainer,
+            getString(R.string.snackbar_removed_favorite, movie.title),
+            Snackbar.LENGTH_LONG
+        )
+            .setAnchorView(binding.bottomNavContainer)
+            .setAction(R.string.action_undo) {
+                triggerSubtleHaptic(binding.bottomNavContainer)
+                viewModel.restoreFavorite(movie)
+            }
+            .show()
     }
 
     private fun setupSearchControls() {
@@ -164,14 +289,7 @@ class MainActivity : AppCompatActivity() {
         binding.actvMovieTitle.setOnItemClickListener { parent, _, position, _ ->
             val selected = parent.getItemAtPosition(position)?.toString()?.trim().orEmpty()
             if (selected.isNotEmpty()) {
-                suppressAutocomplete = true
-                binding.actvMovieTitle.setText(selected, false)
-                binding.actvMovieTitle.setSelection(selected.length)
-                binding.actvMovieTitle.dismissDropDown()
-                binding.btnClearSearch.isVisible = true
-                suppressAutocomplete = false
-                hideKeyboard()
-                viewModel.search(selected, recordHistory = true)
+                executeChipOrSuggestionSearch(selected)
             }
         }
 
@@ -213,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnClearSearch.setOnClickListener {
+            triggerSubtleHaptic(it)
             suppressAutocomplete = true
             binding.actvMovieTitle.setText("", false)
             binding.actvMovieTitle.dismissDropDown()
@@ -223,18 +342,137 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnFilter.setOnClickListener {
+            triggerSubtleHaptic(it)
             showFilterDialog()
         }
 
         binding.btnResetFilters.setOnClickListener {
+            triggerSubtleHaptic(it)
             viewModel.resetFilters()
         }
+    }
+
+    private fun setupDiscoveryChips() {
+        renderDiscoveryChips(emptyList())
+    }
+
+    private fun renderDiscoveryChips(recentQueries: List<String>) {
+        latestRecentSearches = recentQueries
+        val container = binding.layoutDiscoveryChips
+        container.removeAllViews()
+
+        val chipHeight = dpToPx(34)
+        val chipEndMargin = dpToPx(6)
+        val textColor = ContextCompat.getColor(this, R.color.color_text)
+        val softTextColor = ContextCompat.getColor(this, R.color.color_text_soft)
+
+        // Recent Search Chips (with remove × button)
+        recentQueries.take(MAX_RECENT_CHIPS).forEach { query ->
+            val chipRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_glass_chip_active)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    chipHeight
+                ).apply {
+                    marginEnd = chipEndMargin
+                }
+                setPadding(dpToPx(12), 0, dpToPx(6), 0)
+            }
+
+            val label = TextView(this).apply {
+                text = query
+                setTextColor(textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                isClickable = true
+                isFocusable = true
+                setPadding(0, dpToPx(6), dpToPx(4), dpToPx(6))
+                setOnClickListener {
+                    triggerSubtleHaptic(it)
+                    executeChipOrSuggestionSearch(query)
+                }
+            }
+
+            val removeIcon = ImageView(this).apply {
+                setImageResource(R.drawable.ic_close)
+                imageTintList = ColorStateList.valueOf(softTextColor)
+                contentDescription = getString(R.string.cd_remove_recent_search, query)
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(dpToPx(24), dpToPx(24))
+                setPadding(dpToPx(5), dpToPx(5), dpToPx(5), dpToPx(5))
+                setOnClickListener {
+                    triggerSubtleHaptic(it)
+                    viewModel.deleteHistoryQuery(query)
+                }
+            }
+
+            chipRow.addView(label)
+            chipRow.addView(removeIcon)
+            container.addView(chipRow)
+        }
+
+        // Curated Quick-Discovery Frosted Pills
+        val discoveryPills = listOf(
+            DiscoveryChip(getString(R.string.chip_scifi)) { executeChipOrSuggestionSearch("Sci-Fi") },
+            DiscoveryChip(getString(R.string.chip_thriller)) { executeChipOrSuggestionSearch("Thriller") },
+            DiscoveryChip(getString(R.string.chip_nolan)) { executeChipOrSuggestionSearch("Nolan") },
+            DiscoveryChip(getString(R.string.chip_batman)) { executeChipOrSuggestionSearch("Batman") },
+            DiscoveryChip(getString(R.string.chip_2024)) {
+                hideKeyboard()
+                viewModel.applyFilters(type = "", year = "2024")
+            },
+            DiscoveryChip(getString(R.string.chip_series)) {
+                hideKeyboard()
+                viewModel.applyFilters(type = "series", year = "")
+            }
+        )
+
+        discoveryPills.forEach { pill ->
+            val chip = TextView(this).apply {
+                text = pill.label
+                setTextColor(textColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setBackgroundResource(R.drawable.bg_glass_chip)
+                isClickable = true
+                isFocusable = true
+                setPadding(dpToPx(11), 0, dpToPx(11), 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    chipHeight
+                ).apply {
+                    marginEnd = chipEndMargin
+                }
+                setOnClickListener {
+                    triggerSubtleHaptic(it)
+                    pill.onClick()
+                }
+            }
+            container.addView(chip)
+        }
+    }
+
+    private fun executeChipOrSuggestionSearch(query: String) {
+        suppressAutocomplete = true
+        binding.actvMovieTitle.setText(query, false)
+        binding.actvMovieTitle.setSelection(query.length)
+        binding.actvMovieTitle.dismissDropDown()
+        binding.btnClearSearch.isVisible = true
+        suppressAutocomplete = false
+        hideKeyboard()
+        viewModel.search(query, recordHistory = true)
     }
 
     private fun setupToolbarActions() {
         updateThemeIcon(preferences.isDarkMode())
 
         binding.btnThemeToggle.setOnClickListener {
+            triggerSubtleHaptic(it)
             val nextDarkMode = !preferences.isDarkMode()
             preferences.setDarkMode(nextDarkMode)
             updateThemeIcon(nextDarkMode)
@@ -244,20 +482,95 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnApiKey.setOnClickListener {
+            triggerSubtleHaptic(it)
             openApiKeyDialog()
         }
 
         binding.btnDemoAddKey.setOnClickListener {
+            triggerSubtleHaptic(it)
             openApiKeyDialog()
         }
     }
 
+    private fun setupLibraryControls() {
+        binding.tabLibAll.setOnClickListener {
+            triggerSubtleHaptic(it)
+            viewModel.setLibraryFilter(LibraryFilter.ALL)
+        }
+        binding.tabLibWatchlist.setOnClickListener {
+            triggerSubtleHaptic(it)
+            viewModel.setLibraryFilter(LibraryFilter.WATCHLIST)
+        }
+        binding.tabLibWatched.setOnClickListener {
+            triggerSubtleHaptic(it)
+            viewModel.setLibraryFilter(LibraryFilter.WATCHED)
+        }
+        binding.btnLibrarySort.setOnClickListener { anchor ->
+            triggerSubtleHaptic(anchor)
+            showLibrarySortMenu(anchor)
+        }
+    }
+
+    private fun showLibrarySortMenu(anchor: View) {
+        val popup = PopupMenu(this, anchor)
+        popup.menu.add(0, MENU_SORT_RECENT, 0, R.string.library_sort_recent)
+        popup.menu.add(0, MENU_SORT_RATING, 1, R.string.library_sort_rating)
+        popup.menu.add(0, MENU_SORT_YEAR, 2, R.string.library_sort_year)
+        popup.menu.add(0, MENU_SORT_TITLE, 3, R.string.library_sort_title)
+        popup.setOnMenuItemClickListener { item ->
+            triggerSubtleHaptic(anchor)
+            when (item.itemId) {
+                MENU_SORT_RECENT -> viewModel.setLibrarySort(LibrarySort.RECENT)
+                MENU_SORT_RATING -> viewModel.setLibrarySort(LibrarySort.RATING)
+                MENU_SORT_YEAR -> viewModel.setLibrarySort(LibrarySort.YEAR)
+                MENU_SORT_TITLE -> viewModel.setLibrarySort(LibrarySort.TITLE)
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun updateLibraryFilterUi(filter: LibraryFilter) {
+        val activeColor = ContextCompat.getColor(this, R.color.glass_nav_active)
+        val inactiveColor = ContextCompat.getColor(this, R.color.glass_nav_inactive)
+
+        val tabs = listOf(
+            binding.tabLibAll to LibraryFilter.ALL,
+            binding.tabLibWatchlist to LibraryFilter.WATCHLIST,
+            binding.tabLibWatched to LibraryFilter.WATCHED
+        )
+        tabs.forEach { (view, tabFilter) ->
+            val selected = filter == tabFilter
+            if (selected) {
+                view.setBackgroundResource(R.drawable.bg_glass_tab_indicator)
+                view.setTextColor(activeColor)
+            } else {
+                view.background = null
+                view.setTextColor(inactiveColor)
+            }
+        }
+        binding.glassLibrarySegment.refreshBlur()
+    }
+
+    private fun updateLibrarySortUi(sort: LibrarySort) {
+        binding.tvLibrarySort.text = when (sort) {
+            LibrarySort.RECENT -> getString(R.string.library_sort_recent)
+            LibrarySort.RATING -> getString(R.string.library_sort_rating)
+            LibrarySort.YEAR -> getString(R.string.library_sort_year)
+            LibrarySort.TITLE -> getString(R.string.library_sort_title)
+        }
+        binding.btnLibrarySort.refreshBlur()
+    }
+
     private fun setupFloatingNavigation() {
         binding.tabSearch.setOnClickListener {
+            triggerSubtleHaptic(it)
             viewModel.selectTab(ActiveTab.SEARCH)
         }
 
         binding.tabFavorites.setOnClickListener {
+            triggerSubtleHaptic(it)
             hideKeyboard()
             viewModel.selectTab(ActiveTab.FAVORITES)
         }
@@ -265,8 +578,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateFloatingNavigation(activeTab: ActiveTab) {
         val isSearch = activeTab == ActiveTab.SEARCH
-        val activeColor = ContextCompat.getColor(this, R.color.color_blue)
-        val inactiveColor = ContextCompat.getColor(this, R.color.color_text_soft)
+        val activeColor = ContextCompat.getColor(this, R.color.glass_nav_active)
+        val inactiveColor = ContextCompat.getColor(this, R.color.glass_nav_inactive)
 
         binding.tabSearch.isSelected = isSearch
         binding.tabFavorites.isSelected = !isSearch
@@ -294,12 +607,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupStateActions() {
         binding.btnSearchRetry.setOnClickListener {
+            triggerSubtleHaptic(it)
             viewModel.retryLastQuery()
         }
         binding.btnSearchConfigureKey.setOnClickListener {
+            triggerSubtleHaptic(it)
             openApiKeyDialog()
         }
         binding.btnLoadMore.setOnClickListener {
+            triggerSubtleHaptic(it)
             viewModel.loadNextPage()
         }
     }
@@ -323,18 +639,60 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 launch {
-                    viewModel.favorites.collect { favorites ->
-                        favoritesAdapter.submitList(favorites)
-                        val isEmpty = favorites.isEmpty()
-                        binding.tvNoFavorites.isVisible = isEmpty
-                        binding.rvFavorites.isVisible = !isEmpty
-                        binding.tvFavoritesCount.isVisible = !isEmpty
-                        if (!isEmpty) {
+                    viewModel.favorites.collect { allFavorites ->
+                        totalFavoritesCount = allFavorites.size
+                        binding.glassFavoritesCount.isVisible = totalFavoritesCount > 0
+                        if (totalFavoritesCount > 0) {
                             binding.tvFavoritesCount.text = resources.getQuantityString(
                                 R.plurals.favorites_count_badge,
-                                favorites.size,
-                                favorites.size
+                                totalFavoritesCount,
+                                totalFavoritesCount
                             )
+                        }
+                        refreshGlassChrome()
+                    }
+                }
+
+                launch {
+                    viewModel.displayedFavorites.collect { displayed ->
+                        favoritesAdapter.submitList(displayed)
+                        val isEmpty = displayed.isEmpty()
+                        binding.tvNoFavorites.isVisible = isEmpty
+                        binding.rvFavorites.isVisible = !isEmpty
+                        if (isEmpty) {
+                            val isFilteredEmpty = totalFavoritesCount > 0 &&
+                                viewModel.libraryFilter.value != LibraryFilter.ALL
+                            binding.tvNoFavoritesTitle.setText(
+                                if (isFilteredEmpty) {
+                                    R.string.favorites_filter_empty_title
+                                } else {
+                                    R.string.favorites_empty_title
+                                }
+                            )
+                            binding.tvNoFavoritesMessage.setText(
+                                if (isFilteredEmpty) {
+                                    R.string.favorites_filter_empty_message
+                                } else {
+                                    R.string.favorites_empty_message
+                                }
+                            )
+                        }
+                        refreshGlassChrome()
+                    }
+                }
+
+                launch {
+                    viewModel.libraryFilter.collect(::updateLibraryFilterUi)
+                }
+
+                launch {
+                    viewModel.librarySort.collect(::updateLibrarySortUi)
+                }
+
+                launch {
+                    viewModel.recentSearches.collect { recent ->
+                        if (recent != latestRecentSearches) {
+                            renderDiscoveryChips(recent)
                         }
                     }
                 }
@@ -371,6 +729,9 @@ class MainActivity : AppCompatActivity() {
         val isSearchTab = state.activeTab == ActiveTab.SEARCH
         binding.layoutSearch.isVisible = isSearchTab
         binding.layoutFavorites.isVisible = !isSearchTab
+        binding.searchChromeGroup.isVisible = isSearchTab
+        binding.favoritesChromeGroup.isVisible = !isSearchTab
+
         binding.tvToolbarTitle.text = getString(
             if (isSearchTab) R.string.app_name else R.string.toolbar_favorites
         )
@@ -379,7 +740,7 @@ class MainActivity : AppCompatActivity() {
         binding.bannerDemoMode.isVisible = state.isDemoMode
         binding.viewApiKeyDemoDot.isVisible = state.isDemoMode
         binding.viewFilterBadge.isVisible = state.hasActiveFilters
-        binding.btnResetFilters.isVisible = state.hasActiveFilters
+        binding.glassResetFilters.isVisible = state.hasActiveFilters
         binding.tvFilterStatus.text = buildSectionLabel(state)
 
         when {
@@ -427,6 +788,8 @@ class MainActivity : AppCompatActivity() {
                 binding.progressLoadMore.isVisible = state.isLoadingMore
             }
         }
+
+        binding.rootContainer.post { refreshGlassChrome() }
     }
 
     private fun buildSectionLabel(state: SearchUiState): String {
@@ -462,7 +825,9 @@ class MainActivity : AppCompatActivity() {
         val filterDialog = BottomSheetDialog(this)
         val filterBinding = DialogSearchFilterBinding.inflate(layoutInflater)
         filterDialog.setContentView(filterBinding.root)
-        filterDialog.setOnShowListener { filterDialog.applyGlassBlur() }
+        filterDialog.setOnShowListener {
+            filterDialog.applyGlassBlur(binding.blurContentRoot)
+        }
 
         when (currentState.filterType) {
             "movie" -> filterBinding.rgType.check(R.id.rbMovie)
@@ -474,11 +839,13 @@ class MainActivity : AppCompatActivity() {
         filterBinding.etYear.setSelection(currentState.filterYear.length)
 
         filterBinding.btnResetFilter.setOnClickListener {
+            triggerSubtleHaptic(it)
             filterBinding.rgType.check(R.id.rbAll)
             filterBinding.etYear.setText("")
         }
 
         filterBinding.btnApplyFilter.setOnClickListener {
+            triggerSubtleHaptic(it)
             val selectedType = when (filterBinding.rgType.checkedRadioButtonId) {
                 R.id.rbMovie -> "movie"
                 R.id.rbSeries -> "series"
@@ -517,26 +884,67 @@ class MainActivity : AppCompatActivity() {
         focusedView.clearFocus()
     }
 
+    private fun dpToPx(dp: Int): Int {
+        return (dp * resources.displayMetrics.density).toInt()
+    }
+
+    private data class DiscoveryChip(
+        val label: String,
+        val onClick: () -> Unit
+    )
+
     companion object {
         private const val SUGGESTION_DEBOUNCE_MS = 200L
         private const val PAGINATION_THRESHOLD = 4
+        private const val MAX_RECENT_CHIPS = 4
+        private const val MENU_SORT_RECENT = 1
+        private const val MENU_SORT_RATING = 2
+        private const val MENU_SORT_YEAR = 3
+        private const val MENU_SORT_TITLE = 4
     }
 }
 
-internal fun Dialog.applyGlassBlur() {
+internal fun triggerSubtleHaptic(view: View) {
+    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+}
+
+internal fun Dialog.applyGlassBlur(blurTarget: View? = null) {
     val win = window ?: return
     win.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
+    win.setDimAmount(0.18f)
+
+    val sheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+    ViewCompat.setBackgroundTintList(sheet, null)
+
+    if (this is BottomSheetDialog) {
+        behavior.skipCollapsed = true
+        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    }
+
+    val baseBottomPadding = (sheet.getTag(R.id.bottomNavContainer) as? Int)
+        ?: sheet.paddingBottom.also { sheet.setTag(R.id.bottomNavContainer, it) }
+    ViewCompat.setOnApplyWindowInsetsListener(sheet) { view, windowInsets ->
+        val navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+        view.updatePadding(bottom = baseBottomPadding + navBars.bottom)
+        windowInsets
+    }
+    ViewCompat.requestApplyInsets(sheet)
+
+    val glassOverlay = ContextCompat.getDrawable(context, R.drawable.bg_bottom_sheet)
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         win.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
         win.attributes = win.attributes.apply {
-            blurBehindRadius = 36
+            blurBehindRadius = 56
         }
+        sheet.background = glassOverlay
+    } else {
+        val legacyBackdrop = blurTarget?.let { target ->
+            createLegacySheetBlurDrawable(target, glassOverlay)
+        }
+        sheet.background = legacyBackdrop ?: glassOverlay
     }
 
-    val sheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
-    ViewCompat.setBackgroundTintList(sheet, null)
-    sheet.background = ContextCompat.getDrawable(context, R.drawable.bg_bottom_sheet)
     val radiusPx = 28f * context.resources.displayMetrics.density
     sheet.outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
@@ -544,4 +952,76 @@ internal fun Dialog.applyGlassBlur() {
         }
     }
     sheet.clipToOutline = true
+}
+
+/**
+ * Captures a fast 8x downscaled StackBlur snapshot of [target] for Android 7-11 (API 24-30)
+ * so BottomSheetDialogs get the same translucent blurred backdrop as Android 12+ FLAG_BLUR_BEHIND.
+ */
+private fun createLegacySheetBlurDrawable(target: View, overlay: Drawable?): Drawable? {
+    if (!target.isAttachedToWindow || target.width <= 0 || target.height <= 0) return null
+    val scale = 8f
+    val bmpWidth = ceil(target.width / scale).toInt().coerceAtLeast(1)
+    val bmpHeight = ceil(target.height / scale).toInt().coerceAtLeast(1)
+
+    return try {
+        val bitmap = createBitmap(bmpWidth, bmpHeight)
+        val canvas = Canvas(bitmap)
+        canvas.scale(1f / scale, 1f / scale)
+        target.draw(canvas)
+        StackBlur.blurBitmap(bitmap, radius = 12)
+        SheetBackdropBlurDrawable(bitmap, target.width, target.height, overlay)
+    } catch (_: OutOfMemoryError) {
+        null
+    }
+}
+
+private class SheetBackdropBlurDrawable(
+    private val blurredBackdrop: Bitmap,
+    private val targetWidth: Int,
+    private val targetHeight: Int,
+    private val overlay: Drawable?
+) : Drawable() {
+
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val srcRect = Rect()
+    private val dstRect = Rect()
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.isEmpty) return
+
+        if (!blurredBackdrop.isRecycled && targetWidth > 0 && targetHeight > 0) {
+            val scaleY = blurredBackdrop.height.toFloat() / targetHeight.toFloat()
+            val sheetHeight = b.height().coerceAtMost(targetHeight)
+            val topInTarget = (targetHeight - sheetHeight).coerceAtLeast(0)
+
+            srcRect.set(
+                0,
+                (topInTarget * scaleY).toInt().coerceIn(0, blurredBackdrop.height - 1),
+                blurredBackdrop.width,
+                blurredBackdrop.height
+            )
+            dstRect.set(b)
+            canvas.drawBitmap(blurredBackdrop, srcRect, dstRect, bitmapPaint)
+        }
+
+        overlay?.let {
+            it.bounds = b
+            it.draw(canvas)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        bitmapPaint.alpha = alpha
+        overlay?.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        bitmapPaint.colorFilter = colorFilter
+        overlay?.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 }
