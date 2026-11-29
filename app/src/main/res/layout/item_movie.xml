@@ -1,92 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/color_border"
-    android:backgroundTint="@color/color_surface_raised"
     android:clickable="true"
-    android:focusable="true">
+    android:focusable="true"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_glass_card"
         android:orientation="vertical">
 
-        <!-- Poster with Overlays -->
+        <!-- Poster with Frosted Glass Overlays -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="220dp">
 
-            <!-- Poster Image -->
             <ImageView
                 android:id="@+id/ivPoster"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_foreground" />
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cd_poster_image"
+                android:scaleType="centerCrop" />
 
-            <!-- Initials for placeholder background -->
             <TextView
                 android:id="@+id/tvPosterInitials"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:textColor="@color/white"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:visibility="gone"
                 android:shadowColor="#40000000"
                 android:shadowDx="0"
                 android:shadowDy="2"
-                android:shadowRadius="8"/>
+                android:shadowRadius="8"
+                android:textColor="@color/white"
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="IN"
+                tools:visibility="visible" />
 
-            <!-- Content Type Tag (Top-Left) -->
+            <!-- Frosted Content Type Pill (Top-Left) -->
             <TextView
                 android:id="@+id/tvCardType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
-                android:layout_margin="8dp"
-                android:background="#73080A0E"
-                android:textColor="@color/white"
-                android:textSize="9.5sp"
-                android:textStyle="bold"
-                android:paddingVertical="3dp"
-                android:paddingHorizontal="7dp"
-                android:letterSpacing="0.04"
+                android:layout_margin="9dp"
+                android:background="@drawable/bg_type_pill"
+                android:letterSpacing="0.05"
+                android:paddingStart="9dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="3dp"
                 android:textAllCaps="true"
-                android:text="Movie"/>
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="Movie" />
 
-            <!-- Heart Button (Top-Right) -->
+            <!-- Accessible 48dp Touch Frame for Frosted Heart Toggle (Top-Right) -->
             <FrameLayout
                 android:id="@+id/btnCardHeart"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="top|end"
-                android:layout_margin="6dp"
-                android:background="@drawable/bg_filter_badge"
-                android:backgroundTint="#6608090C"
                 android:clickable="true"
+                android:contentDescription="@string/cd_toggle_favorite"
                 android:focusable="true"
-                android:foreground="?attr/selectableItemBackground">
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:padding="8dp">
 
                 <ImageView
                     android:id="@+id/ivCardHeart"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:padding="7.5dp"
+                    android:background="@drawable/bg_heart_scrim"
+                    android:importantForAccessibility="no"
+                    android:padding="7dp"
                     android:src="@drawable/ic_heart_outline"
-                    app:tint="@color/white"/>
+                    app:tint="@color/white" />
             </FrameLayout>
         </FrameLayout>
 
-        <!-- Meta Info -->
+        <!-- Frosted Card Meta Footer -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -97,43 +100,44 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Movie Title"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:textColor="@color/color_text"
+                android:ellipsize="end"
                 android:maxLines="2"
-                android:ellipsize="end"/>
+                android:textColor="@color/color_text"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                tools:text="Inception" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:layout_marginTop="4dp"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvYear"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2024"
-                    android:textSize="11.5sp"
-                    android:textColor="@color/color_text_soft"/>
+                    android:textColor="@color/color_text_soft"
+                    android:textSize="12sp"
+                    tools:text="2010" />
 
                 <TextView
+                    android:id="@+id/tvRatingSeparator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="  •  "
-                    android:textSize="11.5sp"
-                    android:textColor="@color/color_text_soft"/>
+                    android:text="@string/card_meta_separator"
+                    android:textColor="@color/color_text_soft"
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvRating"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="★ 8.2"
-                    android:textSize="11.5sp"
+                    android:textColor="@color/color_blue"
+                    android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@color/color_blue"/>
+                    tools:text="★ 8.8" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

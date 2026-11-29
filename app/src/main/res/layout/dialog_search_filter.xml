@@ -1,129 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="20dp"
-    android:background="@color/color_surface_raised">
+    android:padding="20dp">
 
-    <!-- Handle for Bottom Sheet style -->
+    <!-- Bottom Sheet Drag Handle -->
     <View
         android:layout_width="36dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="@color/color_border" />
+        android:background="@drawable/bg_sheet_handle" />
 
     <!-- Title -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Filter results"
-        android:textSize="16dp"
-        android:textStyle="bold"
+        android:layout_marginBottom="16dp"
+        android:text="@string/filter_title"
         android:textColor="@color/color_text"
-        android:layout_marginBottom="16dp" />
+        android:textSize="17sp"
+        android:textStyle="bold" />
 
     <!-- Section: Content Type -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Content type"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:textColor="@color/color_text_soft"
-        android:letterSpacing="0.08"
-        android:textAllCaps="true"
+        android:layout_marginStart="2dp"
         android:layout_marginBottom="10dp"
-        android:layout_marginStart="2dp" />
+        android:letterSpacing="0.08"
+        android:text="@string/filter_content_type"
+        android:textAllCaps="true"
+        android:textColor="@color/color_text_soft"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
 
-    <!-- Horizontal Segmented Buttons (Mockup-Style via RadioGroup) -->
+    <!-- Horizontal Segmented Buttons -->
     <RadioGroup
         android:id="@+id/rgType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginBottom="20dp">
+        android:layout_marginBottom="20dp"
+        android:orientation="horizontal">
 
         <RadioButton
             android:id="@+id/rbMovie"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:button="@null"
             android:background="@drawable/bg_segment_button"
-            android:textColor="@color/color_segment_text"
-            android:text="Movies"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
+            android:button="@null"
             android:gravity="center"
-            android:layout_marginEnd="6dp" />
+            android:text="@string/filter_type_movies"
+            android:textColor="@color/color_segment_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <RadioButton
             android:id="@+id/rbSeries"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:button="@null"
             android:background="@drawable/bg_segment_button"
-            android:textColor="@color/color_segment_text"
-            android:text="TV Series"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
+            android:button="@null"
             android:gravity="center"
-            android:layout_marginEnd="6dp" />
+            android:text="@string/filter_type_series"
+            android:textColor="@color/color_segment_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
         <RadioButton
             android:id="@+id/rbAll"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:button="@null"
             android:background="@drawable/bg_segment_button"
-            android:textColor="@color/color_segment_text"
-            android:text="All"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
+            android:button="@null"
+            android:checked="true"
             android:gravity="center"
-            android:checked="true" />
+            android:text="@string/filter_type_all"
+            android:textColor="@color/color_segment_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </RadioGroup>
 
     <!-- Section: Release Year -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Release year"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:textColor="@color/color_text_soft"
-        android:letterSpacing="0.08"
-        android:textAllCaps="true"
+        android:layout_marginStart="2dp"
         android:layout_marginBottom="10dp"
-        android:layout_marginStart="2dp" />
+        android:letterSpacing="0.08"
+        android:text="@string/filter_release_year"
+        android:textAllCaps="true"
+        android:textColor="@color/color_text_soft"
+        android:textSize="11.5sp"
+        android:textStyle="bold" />
 
-    <!-- Styled Search-like Input for Year -->
+    <!-- Year Input -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="46dp"
-        android:orientation="horizontal"
+        android:layout_height="48dp"
+        android:layout_marginBottom="24dp"
         android:background="@drawable/bg_rounded_search"
         android:gravity="center_vertical"
-        android:paddingHorizontal="14dp"
-        android:layout_marginBottom="26dp">
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
 
         <EditText
             android:id="@+id/etYear"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@null"
-            android:hint="Specific year, e.g., 2023"
-            android:textColorHint="@color/color_text_soft"
-            android:textColor="@color/color_text"
-            android:textSize="14.5sp"
+            android:hint="@string/filter_year_hint"
+            android:importantForAutofill="no"
             android:inputType="number"
             android:maxLength="4"
-            android:padding="0dp" />
+            android:padding="0dp"
+            android:textColor="@color/color_text"
+            android:textColorHint="@color/color_text_soft"
+            android:textSize="14.5sp"
+            tools:targetApi="o" />
     </LinearLayout>
 
     <!-- Actions Row -->
@@ -132,33 +135,31 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <!-- Reset Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnResetFilter"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="48dp"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
-            android:text="Reset"
-            android:textSize="14sp"
+            android:text="@string/action_reset"
             android:textAllCaps="false"
             android:textColor="@color/color_text"
-            app:strokeColor="@color/color_border"
-            app:strokeWidth="1dp"
+            android:textSize="14sp"
             app:cornerRadius="14dp"
-            android:layout_marginEnd="10dp" />
+            app:strokeColor="@color/color_border"
+            app:strokeWidth="1dp" />
 
-        <!-- Apply Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnApplyFilter"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Apply"
-            android:textSize="14sp"
+            android:backgroundTint="@color/color_blue"
+            android:text="@string/filter_apply"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:backgroundTint="@color/color_blue"
+            android:textSize="14sp"
             app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>

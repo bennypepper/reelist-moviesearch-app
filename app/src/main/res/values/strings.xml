@@ -1,3 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Search Movie</string>
+    <string name="app_name">Reelist</string>
+
+    <!-- Bottom Navigation & Toolbar -->
+    <string name="nav_search">Search</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="toolbar_favorites">Favorites</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_brand_mark">Reelist brand mark</string>
+    <string name="cd_api_key_settings">OMDb API key settings</string>
+    <string name="cd_toggle_theme">Toggle dark or light theme</string>
+    <string name="cd_search_icon">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_filter_results">Filter results</string>
+    <string name="cd_poster_image">Movie poster</string>
+    <string name="cd_toggle_favorite">Toggle favorite</string>
+    <string name="cd_add_favorite">Add %1$s to favorites</string>
+    <string name="cd_remove_favorite">Remove %1$s from favorites</string>
+    <string name="cd_remove_favorite_generic">Remove favorite</string>
+    <string name="cd_rating_star">IMDb rating</string>
+    <string name="cd_no_favorites_icon">No favorites</string>
+
+    <!-- Search Screen -->
+    <string name="search_hint">Search movies, series&#8230;</string>
+    <string name="demo_banner_title">Demo catalog active</string>
+    <string name="demo_banner_subtitle">Add a free OMDb key for live search</string>
+    <string name="demo_banner_action">Add API Key</string>
+    <string name="section_trending">Trending now</string>
+    <string name="section_search_results">Search results</string>
+    <string name="section_results_count">Search results (%1$d)</string>
+    <string name="section_filter_prefix">Filter: %1$s</string>
+    <string name="section_filter_type_movies">Movies</string>
+    <string name="section_filter_type_series">TV Series</string>
+    <string name="section_filter_year">Year %1$s</string>
+    <string name="section_filter_join">%1$s · %2$s</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_configure_api_key">Configure API Key</string>
+    <string name="action_load_more">Load More</string>
+    <string name="search_empty_title">No matching titles</string>
+    <string name="search_empty_message">Try a different keyword or adjust your filters.</string>
+    <string name="search_error_title">Unable to load results</string>
+    <string name="search_api_key_error_title">OMDb API key needed</string>
+
+    <!-- Favorites Screen -->
+    <string name="section_my_favorites">My favorites</string>
+    <plurals name="favorites_count_badge">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_message">Tap the heart on any title in Search to save it here for offline access.</string>
+
+    <!-- Movie Card & Row -->
+    <string name="card_rating_format">★ %1$s</string>
+    <string name="card_meta_separator">" · "</string>
+    <string name="row_meta_two">%1$s · %2$s</string>
+    <string name="row_meta_three">%1$s · %2$s · ★ %3$s</string>
+
+    <!-- Movie Detail Sheet -->
+    <string name="detail_loading">Loading details&#8230;</string>
+    <string name="detail_status_cached">Saved offline</string>
+    <string name="detail_status_demo">Demo catalog</string>
+    <string name="detail_status_live">Live from OMDb</string>
+    <string name="detail_status_partial">Showing cached summary</string>
+    <string name="detail_rating_format">%1$s / 10</string>
+    <string name="detail_not_available">Not available</string>
+    <string name="detail_section_synopsis">Synopsis</string>
+    <string name="detail_section_cast">Cast</string>
+    <string name="detail_section_director">Director</string>
+    <string name="detail_add_favorite">Add to Favorites</string>
+    <string name="detail_remove_favorite">Remove Favorite</string>
+    <string name="detail_share">Share</string>
+    <string name="detail_share_chooser">Share title details</string>
+    <string name="detail_share_text_basic">Check out %1$s (%2$s) on Reelist.</string>
+    <string name="detail_share_text_with_plot">Check out %1$s (%2$s) on Reelist.\n\n%3$s</string>
+
+    <!-- Filter Bottom Sheet -->
+    <string name="filter_title">Filter results</string>
+    <string name="filter_content_type">Content type</string>
+    <string name="filter_type_movies">Movies</string>
+    <string name="filter_type_series">TV Series</string>
+    <string name="filter_type_all">All</string>
+    <string name="filter_release_year">Release year</string>
+    <string name="filter_year_hint">Specific year, e.g. 2023</string>
+    <string name="filter_apply">Apply</string>
+
+    <!-- API Key Bottom Sheet -->
+    <string name="api_key_sheet_title">OMDb API Key</string>
+    <string name="api_key_sheet_description">Paste your free OMDb API key from omdbapi.com to search the full live catalog. Leave empty to browse the built-in offline demo catalog.</string>
+    <string name="api_key_status_live">Status: Live OMDb API active</string>
+    <string name="api_key_status_demo">Status: Demo Mode (offline sample catalog)</string>
+    <string name="api_key_input_hint">Enter OMDb API key</string>
+    <string name="api_key_save">Save Key</string>
+    <string name="api_key_use_demo">Use Demo Mode / Clear Key</string>
+    <string name="api_key_error_empty">Enter an API key first, or tap Use Demo Mode.</string>
 </resources>

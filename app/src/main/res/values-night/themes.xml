@@ -1,19 +1,15 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.SearchMovie" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Reelist" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/color_blue</item>
         <item name="colorPrimaryVariant">@color/color_blue_press</item>
         <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/color_red</item>
         <item name="colorSecondaryVariant">@color/color_red</item>
         <item name="colorOnSecondary">@color/white</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/color_bg</item>
         <item name="android:windowLightStatusBar">false</item>
-        <!-- Customize your theme here. -->
         <item name="android:windowBackground">@color/color_bg</item>
         <item name="colorSurface">@color/color_surface</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Reelist.BottomSheetDialog</item>
     </style>
 </resources>

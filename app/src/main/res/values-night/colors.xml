@@ -1,24 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand colors from mockup (Dark Mode) -->
-    <color name="color_bg">#0E1116</color>
-    <color name="color_surface">#171B22</color>
-    <color name="color_surface_raised">#1C212A</color>
-    <color name="color_text">#F3F5F8</color>
-    <color name="color_text_soft">#8B93A1</color>
-    <color name="color_border">#262B33</color>
-    <color name="color_blue">#5B8DEF</color>
-    <color name="color_blue_soft">#1B2740</color>
-    <color name="color_blue_press">#7CA5F5</color>
-    <color name="color_red">#FF5C6C</color>
-    <color name="color_red_soft">#3A1E22</color>
+    <!-- Brand & Glass Palette (Dark Mode) -->
+    <color name="color_bg">#090C12</color>
+    <color name="color_surface">#B318202E</color>
+    <color name="color_text">#F5F7FA</color>
+    <color name="color_text_soft">#9CA6B8</color>
+    <color name="color_border">#2BFFFFFF</color>
+    <color name="color_blue">#60A5FA</color>
+    <color name="color_blue_soft">#2E3B82F6</color>
+    <color name="color_blue_press">#93C5FD</color>
+    <color name="color_red">#FB7185</color>
+    <color name="color_red_soft">#33FB7185</color>
 
-    <!-- Legacy / Compatibility Colors mapped to mockup styles -->
-    <color name="primary">@color/color_blue</color>
-    <color name="primary_dark">@color/color_blue_press</color>
-    <color name="accent">@color/color_red</color>
-    <color name="btn_favorite_bg">@color/color_red</color>
-    <color name="btn_favorite_text">#FFFFFF</color>
-    <color name="btn_share_bg">@color/color_blue</color>
-    <color name="btn_share_text">#FFFFFF</color>
+    <!-- Apple HIG Liquid Glass & Material Tokens (Dark Mode) -->
+    <color name="glass_chrome_top">#CC242F44</color>
+    <color name="glass_chrome_bottom">#B8151C2A</color>
+    <color name="glass_card_top">#D61E283A</color>
+    <color name="glass_card_bottom">#C7141B28</color>
+    <color name="glass_sheet_top">#EB1B2332</color>
+    <color name="glass_sheet_bottom">#E0111722</color>
+    <color name="glass_specular_top">#5CFFFFFF</color>
+    <color name="glass_specular_bottom">#17FFFFFF</color>
+    <color name="glass_nav_capsule_top">#DE222C40</color>
+    <color name="glass_nav_capsule_bottom">#D1131926</color>
+    <color name="glass_tab_pill_bg">#3660A5FA</color>
+    <color name="glass_tab_pill_stroke">#4D93C5FD</color>
+    <color name="glass_demo_top">#CC1D2E4D</color>
+    <color name="glass_demo_bottom">#B8142138</color>
+    <color name="glass_pill_scrim_top">#BF0F141F</color>
+    <color name="glass_pill_scrim_bottom">#A1090C14</color>
+    <color name="glass_pill_specular">#4DFFFFFF</color>
+
+    <!-- Ambient Atmospheric Aurora Orbs (Dark Mode) -->
+    <color name="ambient_orb_cobalt_start">#543B82F6</color>
+    <color name="ambient_orb_cobalt_mid">#213B82F6</color>
+    <color name="ambient_orb_cobalt_end">#003B82F6</color>
+    <color name="ambient_orb_indigo_start">#476366F1</color>
+    <color name="ambient_orb_indigo_mid">#1A6366F1</color>
+    <color name="ambient_orb_indigo_end">#006366F1</color>
+    <color name="ambient_orb_rose_start">#36F43F5E</color>
+    <color name="ambient_orb_rose_end">#00F43F5E</color>
 </resources>
