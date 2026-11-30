@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="docs/screenshots/discover.png" alt="Reelist Discover catalog (Light)" width="260" />
+  <img src="docs/screenshots/detail.png" alt="Reelist movie details and ratings" width="260" />
+  <img src="docs/screenshots/watchlist.png" alt="Reelist Favorites library (Dark)" width="260" />
+</p>
+
 # Reelist - Movie & Series Search App
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
